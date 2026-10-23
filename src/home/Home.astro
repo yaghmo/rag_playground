@@ -1,0 +1,53 @@
+---
+import "../styles/tokens.css";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { t, type Locale } from "../i18n/t";
+import { lessons } from "../lessons/registry";
+import LangSwitch from "../components/LangSwitch.astro";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+---
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{t(locale, "site.title")}</title>
+    <meta name="description" content={t(locale, "site.tagline")} />
+  </head>
+  <body>
+    <header class="bar">
+      <span class="wordmark">{t(locale, "site.title")}</span>
+      <LangSwitch locale={locale} path="" />
+    </header>
+    <main>
+      <h1>{t(locale, "site.title")}</h1>
+      <p class="tagline">{t(locale, "site.tagline")}</p>
+      <h2>{t(locale, "nav.lessons")}</h2>
+      <ol class="course">
+        {lessons.map((l) => (
+          <li class:list={{ soon: !l.ready }}>
+            {l.ready
+              ? <a href={getRelativeLocaleUrl(locale, `lessons/${l.slug}`)}>{t(locale, l.titleKey)}</a>
+              : <span>{t(locale, l.titleKey)} <em>{t(locale, "nav.soon")}</em></span>}
+          </li>
+        ))}
+      </ol>
+    </main>
+  </body>
+</html>
+<style>
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) var(--gutter); }
+  .wordmark { font-weight: 700; font-size: 1.125rem; }
+  main { padding: var(--space-5) var(--gutter); max-width: 72rem; margin: 0 auto; }
+  h1 { font-size: clamp(3rem, 1.5rem + 7vw, 7.5rem); letter-spacing: -0.04em; line-height: 0.95; }
+  .tagline { font-size: var(--size-statement); line-height: 1.35; max-width: 32ch; margin: var(--space-3) 0 var(--space-5); }
+  h2 { font-size: 1.5rem; margin-bottom: var(--space-2); }
+  .course { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-1); max-width: 40rem; }
+  .course a, .course span { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius); font-size: 1.25rem; font-weight: 600; text-decoration: none; }
+  .course a { background: var(--acc-bg); color: var(--acc-ink); transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .course a:hover { background: var(--acc); color: var(--sheet); }
+  .course span { background: var(--sheet); color: var(--soft); font-weight: 400; }
+  .course em { font-style: normal; font-size: var(--size-small); }
+</style>

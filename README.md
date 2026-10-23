@@ -1,43 +1,31 @@
-# Astro Starter Kit: Minimal
+# RAG, measured
 
-```sh
-npm create astro@latest -- --template minimal
+A free course on how AI search over your documents (RAG) works, one component at a time, with every lesson
+grounded in a measured result and a live demo. English and French.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # the site, http://localhost:4321
+npm test           # front-end tests (Vitest)
+npm run check      # type check, including the French copy
+uv sync && uv run pytest   # server function tests
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Live demos
 
-## 🚀 Project Structure
+`api/embed.py` is a Vercel Python function. It calls Gemini (`gemini-embedding-2`) on the site's keys under a daily
+cap per key, counted in Upstash Redis, or on the visitor's own key sent in the `X-Gemini-Key` header. Keys and the
+visitor's text are never logged. Every demo shows a saved example by default.
 
-Inside of your Astro project, you'll see the following folders and files:
+Settings are listed in `.env.example`. Never commit real values; on Vercel, set them in the project's environment
+variables.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+## Deploy your own copy
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+1. Fork, import the repo in Vercel.
+2. Add the Upstash Redis integration (free plan) from the Vercel marketplace.
+3. Set `GEMINI_API_KEY` (and optionally `GEMINI_API_KEY_2`), `EMBED_DAILY_CAP_PER_KEY`, `SITE_KEYS_UNTIL`.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Without keys or Upstash, the site still works: demos show their saved example, and visitors can use their own key.
