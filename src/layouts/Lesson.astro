@@ -1,0 +1,149 @@
+---
+import "../styles/tokens.css";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { t, type Locale } from "../i18n/t";
+import { lessons, neighbours } from "../lessons/registry";
+import LangSwitch from "../components/LangSwitch.astro";
+
+interface Props {
+  locale: Locale;
+  slug: string;
+  description: string;
+  toc: { id: string; labelKey: string }[];
+}
+
+const { locale, slug, description, toc } = Astro.props;
+const lesson = lessons.find((l) => l.slug === slug);
+if (!lesson) throw new Error(`Unknown lesson: ${slug}`);
+const title = t(locale, lesson.titleKey);
+const { prev, next } = neighbours(slug);
+const href = (s: string) => getRelativeLocaleUrl(locale, `lessons/${s}`);
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} · {t(locale, "site.title")}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <header class="bar">
+      <a class="wordmark" href={getRelativeLocaleUrl(locale, "")}>{t(locale, "site.title")}</a>
+      <LangSwitch locale={locale} path={`lessons/${slug}`} />
+    </header>
+
+    <div class="shell">
+      <nav class="rail" aria-label={t(locale, "nav.lessons")}>
+        <details class="rail-fold" open>
+          <summary>{t(locale, "nav.lessons")}</summary>
+          <ol class="course">
+            {lessons.map((l) => (
+              <li class:list={[{ current: l.slug === slug, soon: !l.ready && l.slug !== slug }]}>
+                {l.ready || l.slug === slug ? (
+                  <a href={href(l.slug)} aria-current={l.slug === slug ? "page" : undefined}>{t(locale, l.titleKey)}</a>
+                ) : (
+                  <span>{t(locale, l.titleKey)} <em>{t(locale, "nav.soon")}</em></span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </details>
+      </nav>
+
+      <main class="sheet">
+        <h1>{title}</h1>
+        <slot />
+        {(prev || next) && (
+          <nav class="pager" aria-label={`${t(locale, "nav.prev")} / ${t(locale, "nav.next")}`}>
+            {prev ? <a rel="prev" href={href(prev.slug)}><span>{t(locale, "nav.prev")}</span>{t(locale, prev.titleKey)}</a> : <span />}
+            {next && <a rel="next" class="next" href={href(next.slug)}><span>{t(locale, "nav.next")}</span>{t(locale, next.titleKey)}</a>}
+          </nav>
+        )}
+      </main>
+
+      <aside class="toc" aria-label={t(locale, "nav.onThisPage")}>
+        <p class="toc-title">{t(locale, "nav.onThisPage")}</p>
+        <ul>
+          {toc.map((item) => <li><a href={`#${item.id}`}>{t(locale, item.labelKey)}</a></li>)}
+        </ul>
+      </aside>
+    </div>
+    <script is:inline>
+      // phones start with the lesson list folded; without script it stays open
+      if (!matchMedia("(min-width: 60rem)").matches) document.querySelector(".rail-fold")?.removeAttribute("open");
+    </script>
+  </body>
+</html>
+
+<style>
+  .bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: var(--space-2) var(--gutter);
+    background: var(--bg);
+  }
+  .wordmark { color: var(--ink); font-weight: 700; font-size: 1.125rem; text-decoration: none; letter-spacing: -0.01em; }
+
+  .shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: 0 var(--gutter) var(--space-5);
+    max-width: 90rem; margin: 0 auto;
+  }
+
+  .rail-fold summary {
+    cursor: pointer; font-weight: 600; padding: var(--space-1) 0;
+    list-style-position: inside;
+  }
+  .course { list-style: none; margin: 0; padding: 0; }
+  .course li a, .course li span {
+    display: block; padding: 0.375rem 0.75rem; border-radius: var(--radius);
+    color: var(--ink); text-decoration: none;
+  }
+  .course li a:hover { background: var(--step); }
+  .course li.current a { background: var(--acc-bg); color: var(--acc-ink); font-weight: 600; }
+  .course li.soon span { color: var(--soft); }
+  .course em { font-style: normal; font-size: var(--size-small); }
+
+  .sheet {
+    background: var(--sheet);
+    border-radius: var(--radius);
+    padding: var(--space-4) var(--gutter) var(--space-5);
+    min-width: 0;
+  }
+  .sheet > :global(*) { max-width: var(--measure); }
+  .sheet > :global(.wide) { max-width: none; }
+  h1 { font-size: var(--size-display); letter-spacing: -0.035em; line-height: 1; margin-bottom: var(--space-3); }
+  .sheet :global(h2) { font-size: 1.5rem; margin: var(--space-5) 0 var(--space-2); scroll-margin-top: var(--space-3); }
+
+  .pager {
+    display: flex; justify-content: space-between; gap: var(--space-2);
+    margin-top: var(--space-5); max-width: none;
+  }
+  .pager a {
+    display: flex; flex-direction: column; padding: var(--space-2) var(--space-3);
+    background: var(--bg); border-radius: var(--radius); text-decoration: none; color: var(--ink); font-weight: 600;
+    transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .pager a:hover { background: var(--acc-bg); }
+  .pager a span { font-size: var(--size-small); font-weight: 400; color: var(--soft); }
+  .pager .next { text-align: right; margin-left: auto; }
+
+  .toc { display: none; }
+  .toc-title { font-weight: 600; margin: 0 0 var(--space-1); }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: block; padding: 0.25rem 0; color: var(--soft); text-decoration: none; }
+  .toc a:hover { color: var(--acc); }
+
+  @media (min-width: 60rem) {
+    .shell { grid-template-columns: 14rem minmax(0, 1fr); }
+    .rail { position: sticky; top: var(--space-2); align-self: start; }
+    .rail-fold summary { display: none; }
+  }
+  @media (min-width: 80rem) {
+    .shell { grid-template-columns: 14rem minmax(0, 1fr) 12rem; }
+    .toc { display: block; position: sticky; top: var(--space-2); align-self: start; padding-top: var(--space-4); }
+  }
+</style>

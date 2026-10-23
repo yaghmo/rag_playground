@@ -1,0 +1,18 @@
+---
+import { t, type Locale } from "../i18n/t";
+interface Props { locale: Locale; id?: string }
+const { locale, id } = Astro.props;
+---
+<details class="eng" id={id}>
+  <summary>{t(locale, "block.engineers")}</summary>
+  <div class="body"><slot /></div>
+</details>
+<style>
+  .eng { background: var(--bg); border-radius: var(--radius); margin: var(--space-4) 0; }
+  summary { cursor: pointer; padding: var(--space-2) var(--space-3); font-weight: 600; }
+  summary:hover { color: var(--acc); }
+  .body { padding: 0 var(--space-3) var(--space-3); }
+  .body :global(pre) { background: var(--sheet); padding: var(--space-2); border-radius: var(--radius); overflow-x: auto; line-height: 1.5; }
+  .body :global(table) { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .body :global(th), .body :global(td) { text-align: left; padding: 0.25rem 1rem 0.25rem 0; }
+</style>
