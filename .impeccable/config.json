@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "dist/**/*.html"
+        ],
+        "createdAt": "2026-10-23T15:15:37.750Z",
+        "reason": "user confirmed: picked the 'Paper' palette (#f6f4ef) over 'Slate' in the mockup round, 2026-10-23"
+      }
+    ]
+  }
+}

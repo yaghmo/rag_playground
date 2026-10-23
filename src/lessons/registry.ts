@@ -10,7 +10,7 @@ export const lessons: Lesson[] = [
   { slug: "what-is-rag", n: 0, titleKey: "lesson.what-is-rag", ready: false },
   { slug: "documents", n: 1, titleKey: "lesson.documents", ready: false },
   { slug: "chunks", n: 2, titleKey: "lesson.chunks", ready: false },
-  { slug: "embeddings", n: 3, titleKey: "lesson.embeddings", ready: false },
+  { slug: "embeddings", n: 3, titleKey: "lesson.embeddings", ready: true },
   { slug: "search", n: 4, titleKey: "lesson.search", ready: false },
   { slug: "query", n: 5, titleKey: "lesson.query", ready: false },
   { slug: "reranking", n: 6, titleKey: "lesson.reranking", ready: false },

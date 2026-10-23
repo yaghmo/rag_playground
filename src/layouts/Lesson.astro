@@ -9,7 +9,7 @@ interface Props {
   locale: Locale;
   slug: string;
   description: string;
-  toc: { id: string; labelKey: string }[];
+  toc: { id: string; label: string }[];
 }
 
 const { locale, slug, description, toc } = Astro.props;
@@ -66,7 +66,7 @@ const href = (s: string) => getRelativeLocaleUrl(locale, `lessons/${s}`);
       <aside class="toc" aria-label={t(locale, "nav.onThisPage")}>
         <p class="toc-title">{t(locale, "nav.onThisPage")}</p>
         <ul>
-          {toc.map((item) => <li><a href={`#${item.id}`}>{t(locale, item.labelKey)}</a></li>)}
+          {toc.map((item) => <li><a href={`#${item.id}`}>{item.label}</a></li>)}
         </ul>
       </aside>
     </div>

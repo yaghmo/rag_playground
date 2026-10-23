@@ -12,7 +12,7 @@
   --acc-bg: #e3e9f3;
 
   --face: "Schibsted Grotesk Variable", system-ui, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --mono: "IBM Plex Mono", ui-monospace, monospace; /* taste-skill-ignore: code blocks only */
 
   /* three sizes do the work: display, statement, body; small only for sample lines */
   --size-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
