@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { t, type Locale } from "@/lib/i18n/t";
 import { embeddings } from "@/lib/embeddings.content";
 import { LessonLayout } from "@/components/LessonLayout";
@@ -61,7 +62,7 @@ export default async function EmbeddingsLesson({ params }: Params) {
           <thead><tr>{c.toyColumns.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
           <tbody>
             {c.toyRows.map((r) => (
-              <tr key={r[0]}>{r.map((cell, i) => (i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i} className="num">{cell}</td>))}</tr>
+              <tr key={r[0]} tabIndex={0}>{r.map((cell, i) => (i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i} className="num">{cell}</td>))}</tr>
             ))}
           </tbody>
         </table>
@@ -87,7 +88,19 @@ export default async function EmbeddingsLesson({ params }: Params) {
       </Diagram>
 
       <h2 id="try">{c.tryTitle}</h2>
-      <p>{c.tryIntro}</p>
+      <div className={`${s.tryHead} wide`}>
+        <p>{c.tryIntro}</p>
+        <figure className={s.source}>
+          <span className={s.crop}>
+            <span className={s.inner}>
+              <Image src="/reports/3m-2018-p58.webp" alt="" width={1158} height={1072} sizes="(min-width: 64rem) 22rem, 90vw" />
+              {/* "Total current assets 13,709", as a fraction of the cropped page's height */}
+              <span className={s.mark} style={{ top: "34.2%", height: "2.2%" }} />
+            </span>
+          </span>
+          <figcaption>{c.trySource}</figcaption>
+        </figure>
+      </div>
       <EmbedDemo labels={demoLabels(lang)} locale={lang} />
 
       <h2 id="finding" className="visually-hidden">{c.findingTitle}</h2>

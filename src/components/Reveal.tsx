@@ -17,7 +17,10 @@ export function Reveal({ className, children }: { className?: string; children: 
   useEffect(() => {
     const root = ref.current;
     if (!root || reduced) return;
-    const below = Array.from(root.children).filter((el) => el.getBoundingClientRect().top > innerHeight) as HTMLElement[];
+    // parts marked data-reveal rise one by one; without marks, each direct child rises as a whole
+    const marked = root.querySelectorAll("[data-reveal]");
+    const parts = Array.from(marked.length ? marked : root.children);
+    const below = parts.filter((el) => el.getBoundingClientRect().top > innerHeight) as HTMLElement[];
     for (const el of below) { el.style.opacity = "0"; el.style.transform = "translateY(24px)"; }
     let batch = 0;
     let frame = 0;

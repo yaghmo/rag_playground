@@ -1,0 +1,47 @@
+.grid { display: grid; gap: var(--space-1); align-items: start; }
+@media (min-width: 64rem) {
+  .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-5); }
+  .row { grid-column: 1; }
+  .figure { grid-column: 2; grid-row: 1 / span 4; }
+}
+
+.row {
+  display: grid; gap: 0.25rem; width: 100%; text-align: left; font: inherit; color: var(--ink);
+  background: var(--bg); border: 0; border-radius: var(--radius); padding: var(--space-3); cursor: pointer;
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.row:hover { background: var(--step); }
+.row:active { transform: scale(0.99); }
+.row[aria-pressed="true"] { background: var(--acc-bg); }
+
+.setting { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+.row[aria-pressed="true"] .setting { color: var(--acc-ink); }
+.how { color: var(--ink); }
+.row[aria-pressed="true"] .how { color: var(--acc-ink); }
+
+.answer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem var(--space-2); margin-top: var(--space-1); font-size: var(--size-statement); font-weight: 600; line-height: 1.2; }
+.right, .wrong { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 1rem; font-weight: 700; }
+.right { color: var(--acc-ink); }
+.wrong { color: var(--ink); }
+
+.score { display: grid; gap: 0.375rem; margin-top: var(--space-2); }
+.score strong { font-weight: 700; }
+.track { display: block; height: 0.5rem; background: var(--sheet); border-radius: 999px; overflow: hidden; }
+.fill { display: block; height: 100%; background: var(--acc); border-radius: 999px; }
+
+.figure { margin: var(--space-2) 0 var(--space-3); display: grid; gap: var(--space-2); }
+@media (min-width: 64rem) { .figure { margin: 0; } }
+@media (min-width: 64rem) { .figure { position: sticky; top: var(--space-3); } }
+.page { position: relative; background: var(--sheet); overflow: hidden; border-radius: var(--radius); }
+.layer { position: absolute; inset: 0; }
+.layer img { display: block; width: 100%; height: 100%; }
+/* the report line, marked like a highlighter: multiply keeps the printed text dark under it */
+.band { position: absolute; left: 0; right: 0; background: var(--acc); opacity: 0.28; mix-blend-mode: multiply; pointer-events: none; }
+
+.figure figcaption { display: grid; gap: var(--space-1); }
+.line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); padding: var(--space-2) 0; font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+.line span:last-child { color: var(--acc-ink); }
+.caption { max-width: 52ch; }
+.lesson { font-weight: 600; }
+.lesson em { color: var(--soft); font-weight: 400; }
+.lesson em { font-style: normal; }

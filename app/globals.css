@@ -22,6 +22,7 @@
   --space-3: 1.5rem;
   --space-4: 2.5rem;
   --space-5: 4rem;
+  --space-6: clamp(5rem, 3rem + 5vw, 8rem); /* between sections */
   --gutter: clamp(1rem, 0.6rem + 1.6vw, 2rem);
   --measure: 60ch; /* ch is the width of "0": 60ch holds ~80 characters of French prose */
   --radius: 4px;

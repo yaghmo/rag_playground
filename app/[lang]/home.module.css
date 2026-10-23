@@ -1,15 +1,81 @@
-.bar { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) var(--gutter); }
-.wordmark { font-weight: 700; font-size: 1.125rem; }
-.main { padding: var(--space-5) var(--gutter); max-width: 90rem; margin: 0 auto; display: grid; gap: var(--space-5); }
-/* desktop: the name and what it is on the left, the course on the right, so the first screen has no empty half */
-@media (min-width: 64rem) { .main { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } .intro { position: sticky; top: var(--space-5); } }
-.intro h1 { font-size: clamp(3rem, 1.5rem + 5vw, 6rem); letter-spacing: -0.04em; line-height: 0.95; }
-.tagline { font-size: var(--size-statement); line-height: 1.35; max-width: 32ch; margin: var(--space-3) 0 0; }
-.course h2 { font-size: 1.5rem; margin-bottom: var(--space-2); }
-.course ol { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-1); }
-.course a, .course span { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius); font-size: 1.25rem; font-weight: 600; text-decoration: none; }
-.course a { background: var(--acc-bg); color: var(--acc-ink); transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1); }
-.course a:hover { background: var(--acc); color: var(--sheet); transform: translateX(4px); }
-.course a:active { transform: translateX(4px) scale(0.99); }
-.course span { background: var(--sheet); color: var(--soft); font-weight: 400; }
-.course em { font-style: normal; font-size: var(--size-small); }
+.bar { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) var(--gutter); max-width: 90rem; margin: 0 auto; }
+.wordmark { font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; }
+
+.main { display: block; }
+.hero, .course { max-width: 90rem; margin: 0 auto; padding: var(--space-4) var(--gutter) var(--space-6); }
+
+/* ---- first screen: what it is on the left, the reports it was measured on at the right ---- */
+.hero { display: grid; gap: var(--space-5); align-items: center; }
+@media (min-width: 64rem) { .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(100svh - 5rem); padding-top: var(--space-2); } }
+.intro h1 { font-size: clamp(3.25rem, 1.4rem + 6.4vw, 6rem); letter-spacing: -0.04em; line-height: 0.92; }
+.tagline { font-size: var(--size-statement); line-height: 1.3; max-width: 30ch; margin: var(--space-3) 0 0; font-weight: 500; }
+.proof { margin: var(--space-2) 0 0; max-width: 40ch; font-size: 1.125rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); }
+.primary {
+  display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.375rem; border-radius: var(--radius);
+  background: var(--acc); color: var(--sheet); font-weight: 700; text-decoration: none;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.primary:hover { background: var(--acc-ink); color: var(--sheet); transform: translateY(-2px); text-decoration: none; }
+.primary:active { transform: translateY(0) scale(0.98); }
+.secondary { font-weight: 600; }
+
+/* the desk: report covers laid out in two staggered columns, like pages pulled from a pile */
+.desk { margin: 0; }
+.covers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.covers li { background: var(--sheet); border-radius: 2px; overflow: hidden; transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1); }
+.covers li:nth-child(even) { translate: 0 var(--space-4); }
+.covers li:nth-child(4n + 1) { rotate: -0.8deg; }
+.covers li:nth-child(4n + 2) { rotate: 0.6deg; }
+.covers li:nth-child(4n + 3) { rotate: 0.5deg; }
+.covers li:nth-child(4n) { rotate: -0.6deg; }
+.covers li:hover { transform: translateY(-4px); }
+.covers img { display: block; width: 100%; height: auto; }
+.sheetTile a { display: block; }
+.sheetTile { outline: 3px solid var(--acc); outline-offset: -3px; }
+.crop { display: block; aspect-ratio: 863 / 646; overflow: hidden; }
+.inner { display: block; position: relative; }
+.mark { position: absolute; left: 0; right: 0; background: var(--acc); opacity: 0.3; mix-blend-mode: multiply; }
+.desk figcaption { margin-top: calc(var(--space-4) + var(--space-2)); max-width: 46ch; }
+
+/* ---- one question: a white field across the whole width ---- */
+.field { background: var(--sheet); }
+.fieldInner { max-width: 90rem; margin: 0 auto; padding: var(--space-6) var(--gutter); display: grid; gap: var(--space-4); }
+.head h2 { font-size: clamp(2.25rem, 1.4rem + 3vw, 4rem); letter-spacing: -0.035em; line-height: 1; }
+.head p { font-size: var(--size-statement); line-height: 1.3; max-width: 34ch; margin: var(--space-2) 0 0; }
+.top { display: grid; gap: var(--space-4); align-items: end; }
+@media (min-width: 64rem) { .top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); } }
+.question { margin: 0; background: var(--ink); color: var(--bg); border-radius: var(--radius); padding: var(--space-4); display: grid; gap: var(--space-2); }
+.qText { margin: 0; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.25rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; max-width: 30ch; }
+.qRef { margin: var(--space-1) 0 0; color: var(--step); }
+.sample { margin: 0; max-width: 64ch; }
+
+/* ---- the course, as the route a question takes ---- */
+.course { display: grid; gap: var(--space-4); padding-top: var(--space-6); }
+@media (min-width: 64rem) {
+  .course { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-5); align-items: start; }
+
+}
+.courseHead h2 { font-size: clamp(2.25rem, 1.4rem + 3vw, 4rem); letter-spacing: -0.035em; line-height: 1; }
+.courseHead p { margin: var(--space-2) 0 0; font-size: var(--size-statement); line-height: 1.3; max-width: 30ch; }
+.route { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.route li { display: grid; gap: 0.125rem; padding: var(--space-2) var(--space-3); border-radius: var(--radius); }
+.route li:nth-child(odd):not(.ready) { background: var(--step); }
+.title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; }
+.title em { font-style: normal; font-weight: 400; font-size: var(--size-small); color: var(--soft); margin-left: 0.25rem; }
+.what { font-size: 1.125rem; }
+.ready { padding: 0 !important; }
+.ready a {
+  display: grid; gap: 0.125rem; padding: var(--space-3); border-radius: var(--radius); background: var(--acc); color: var(--sheet); text-decoration: none;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ready a:hover { background: var(--acc-ink); color: var(--sheet); transform: translateX(6px); }
+.ready .title { font-size: 1.75rem; }
+
+/* ---- the close: the name again, full width, on ink ---- */
+.foot { background: var(--ink); color: var(--bg); padding: var(--space-5) var(--gutter) var(--space-3); }
+.name { margin: 0 auto; max-width: 90rem; font-size: clamp(3.5rem, 1rem + 11vw, 11rem); font-weight: 700; letter-spacing: -0.04em; line-height: 0.9; }
+.footRow { max-width: 90rem; margin: var(--space-4) auto 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); }
+.footRow p { margin: 0; color: var(--step); font-size: var(--size-small); max-width: 60ch; }
+.foot .footRow a { color: var(--step); }
+.foot .footRow a[aria-current] { background: var(--bg); color: var(--ink); }

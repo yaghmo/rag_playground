@@ -49,6 +49,11 @@ export function LessonLayout({ locale, slug, lead, toc, children }: Props) {
           <h1 className="rise">{t(locale, lesson.titleKey)}</h1>
           <p className={`${s.lead} rise`} style={{ "--i": 1 } as React.CSSProperties}>{lead}</p>
           {children}
+          {!prev && !next && (
+            <nav className={s.pager} aria-label={t(locale, "nav.lessons")}>
+              <Link href={`/${locale}`}><span>{t(locale, "nav.lessons")}</span>{t(locale, "site.title")}</Link>
+            </nav>
+          )}
           {(prev || next) && (
             <nav className={s.pager} aria-label={`${t(locale, "nav.prev")} / ${t(locale, "nav.next")}`}>
               {prev ? <Link rel="prev" href={href(prev.slug)}><span>{t(locale, "nav.prev")}</span>{t(locale, prev.titleKey)}</Link> : <span />}
