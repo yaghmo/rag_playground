@@ -45,15 +45,15 @@ const wide: Layout = {
 const tall: Layout = {
   view: [340, 480],
   boxes: {
-    passage: [10, 10, 150], question: [180, 10, 150], embedder: [10, 110, 320], pnums: [10, 210, 150],
-    qnums: [180, 210, 150], index: [10, 310, 150], distance: [180, 310, 150], closest: [180, 410, 150],
+    passage: [10, 10, 140], question: [190, 10, 140], embedder: [10, 110, 320], pnums: [10, 210, 140],
+    qnums: [190, 210, 140], index: [10, 310, 140], distance: [190, 310, 140], closest: [190, 410, 140],
   },
   paths: [
-    "M85 70 V108", "M255 70 V108",
-    "M85 170 V208", "M255 170 V208",
-    "M85 270 V308", "M255 270 V308",
-    "M160 340 H178",
-    "M255 370 V408",
+    "M80 70 V108", "M260 70 V108",
+    "M80 170 V208", "M260 170 V208",
+    "M80 270 V308", "M260 270 V308",
+    "M150 340 H188",
+    "M260 370 V408",
   ],
 };
 
@@ -84,7 +84,7 @@ function Drawing({ layout, labels, title, className }: { layout: Layout; labels:
         );
       })}
       {layout.paths.map((d, i) => (
-        <path key={i} d={d} pathLength={1} data-step={edges[i].step} className={edges[i].dashed ? `${s.link} ${s.dashed}` : s.link} markerEnd={`url(#${id})`} />
+        <path key={i} d={d} pathLength={edges[i].dashed ? undefined : 1} data-step={edges[i].step} className={edges[i].dashed ? `${s.link} ${s.dashed}` : s.link} markerEnd={`url(#${id})`} />
       ))}
     </svg>
   );
@@ -114,7 +114,7 @@ export function PipelineDiagram({ labels, title }: { labels: PipelineLabels; tit
   }, [reduced]);
 
   return (
-    <div ref={ref}>
+    <div ref={ref} className={s.box}>
       <Drawing layout={wide} labels={labels} title={title} className={s.wide} />
       <Drawing layout={tall} labels={labels} title={title} className={s.tall} />
     </div>

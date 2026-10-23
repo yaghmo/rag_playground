@@ -22,9 +22,9 @@ const request = `POST /api/embed
     "sizes": [ { "dims": 768,  "bytes": 3072,  "head": [...] },
                { "dims": 3072, "bytes": 12288, "head": [...] } ] }`;
 
-// toy plot: money on x, animals on y, in a 0..1 square
-const px = (x: number) => 60 + x * 300;
-const py = (y: number) => 300 - y * 250;
+// toy plot: money on x, animals on y; 0..1 maps inside the frame (40..390, 30..290) so no point sits on its edge
+const px = (x: number) => 70 + x * 300;
+const py = (y: number) => 250 - y * 190;
 
 function demoLabels(locale: Locale): EmbedDemoLabels {
   const k = (key: string) => t(locale, `embed.${key}`);
@@ -65,10 +65,10 @@ export default async function EmbeddingsLesson({ params }: Params) {
             ))}
           </tbody>
         </table>
-        <svg viewBox="0 0 420 340" role="img" aria-label={c.toyPlotLabel}>
-          <rect x="60" y="50" width="300" height="250" rx="4" fill="var(--bg)" />
-          <text x="210" y="330" textAnchor="middle" className={s.axis}>{c.axisMoney} →</text>
-          <text x="22" y="175" textAnchor="middle" className={s.axis} transform="rotate(-90 22 175)">{c.axisAnimals} →</text>
+        <svg viewBox="0 0 420 330" role="img" aria-label={c.toyPlotLabel}>
+          <rect x="40" y="30" width="350" height="260" rx="4" fill="var(--bg)" />
+          <text x="215" y="318" textAnchor="middle" className={s.axis}>{c.axisMoney} →</text>
+          <text x="20" y="160" textAnchor="middle" className={s.axis} transform="rotate(-90 20 160)">{c.axisAnimals} →</text>
           <ellipse cx={px(0.85)} cy={py(0)} rx="52" ry="22" fill="var(--acc-bg)" />
           {points.map((p, i) => (
             <g key={p.label}>
@@ -88,7 +88,7 @@ export default async function EmbeddingsLesson({ params }: Params) {
 
       <h2 id="try">{c.tryTitle}</h2>
       <p>{c.tryIntro}</p>
-      <EmbedDemo labels={demoLabels(lang)} />
+      <EmbedDemo labels={demoLabels(lang)} locale={lang} />
 
       <h2 id="finding" className="visually-hidden">{c.findingTitle}</h2>
       <Finding figure={c.findingFigure} text={c.findingText} sample={c.findingSample}>

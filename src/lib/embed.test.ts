@@ -75,6 +75,10 @@ describe("formatBytes", () => {
     expect(formatBytes(12288)).toBe("12 KB");
     expect(formatBytes(512)).toBe("512 bytes");
   });
+  it("uses French units in French", () => {
+    expect(formatBytes(3072, "fr")).toBe("3 Ko");
+    expect(formatBytes(512, "fr")).toBe("512 octets");
+  });
 });
 
 import { barStyle } from "./embed";

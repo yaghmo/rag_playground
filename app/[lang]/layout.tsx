@@ -5,7 +5,7 @@ import { Providers } from "@/components/Providers";
 import "../globals.css";
 
 const face = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-face", display: "swap" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: "400", variable: "--font-mono", display: "swap" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: "400", variable: "--font-mono", display: "swap" }); // taste-skill-ignore: code blocks only
 
 export const dynamicParams = false;
 

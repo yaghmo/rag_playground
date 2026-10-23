@@ -1,6 +1,8 @@
 .svg { display: block; width: 100%; height: auto; }
-.wide { display: none; }
-@media (min-width: 40rem) { .wide { display: block; } .tall { display: none; } }
+/* the wide drawing needs ~44rem to keep its 13px notes readable; two classes outrank `.frame svg` in blocks.module.css */
+.box { container-type: inline-size; }
+.svg.wide { display: none; }
+@container (min-width: 44rem) { .svg.wide { display: block; } .svg.tall { display: none; } }
 .tall { max-width: 26rem; margin: 0 auto; }
 
 .node rect { fill: var(--sheet); }
@@ -11,4 +13,4 @@
 
 /* pathLength=1: dasharray 1 lets the arrow draw from 0 to 1 */
 .link { fill: none; stroke: var(--soft); stroke-width: 2; stroke-dasharray: 1; }
-.dashed { stroke-dasharray: 0.06 0.05; }
+.dashed { stroke-dasharray: 5 4; }

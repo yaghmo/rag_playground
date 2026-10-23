@@ -23,7 +23,7 @@
   --space-4: 2.5rem;
   --space-5: 4rem;
   --gutter: clamp(1rem, 0.6rem + 1.6vw, 2rem);
-  --measure: 68ch;
+  --measure: 60ch; /* ch is the width of "0": 60ch holds ~80 characters of French prose */
   --radius: 4px;
 }
 
@@ -40,6 +40,8 @@ html {
 }
 
 body { margin: 0; }
+
+p, li, figcaption { text-wrap: pretty; }
 
 ::selection { background: var(--acc-bg); color: var(--acc-ink); }
 
@@ -67,6 +69,11 @@ code, pre, kbd { font-family: var(--mono); font-size: 0.875em; }
   clip-path: inset(50%); white-space: nowrap;
 }
 
+/* first-screen entrance in CSS, so each part ends visible with or without script */
+.rise { animation: rise 640ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+
 @media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

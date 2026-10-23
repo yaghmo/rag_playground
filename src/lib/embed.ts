@@ -32,8 +32,9 @@ export function shown(result: EmbedResult, example: EmbedResponse): EmbedRespons
   return result.kind === "live" ? result.data : example;
 }
 
-export function formatBytes(n: number): string {
-  return n < 1024 ? `${n} bytes` : `${Math.round(n / 1024)} KB`;
+export function formatBytes(n: number, locale: "en" | "fr" = "en"): string {
+  const [bytes, kb] = locale === "fr" ? ["octets", "Ko"] : ["bytes", "KB"];
+  return n < 1024 ? `${n} ${bytes}` : `${Math.round(n / 1024)} ${kb}`;
 }
 
 /** Inline style for one number's bar: values are small, so ×8 makes them visible; the bar grows from the centre. */

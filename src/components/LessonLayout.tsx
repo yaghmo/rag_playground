@@ -46,8 +46,8 @@ export function LessonLayout({ locale, slug, lead, toc, children }: Props) {
         </nav>
 
         <Reveal className={s.sheet}>
-          <h1>{t(locale, lesson.titleKey)}</h1>
-          <p className={s.lead}>{lead}</p>
+          <h1 className="rise">{t(locale, lesson.titleKey)}</h1>
+          <p className={`${s.lead} rise`} style={{ "--i": 1 } as React.CSSProperties}>{lead}</p>
           {children}
           {(prev || next) && (
             <nav className={s.pager} aria-label={`${t(locale, "nav.prev")} / ${t(locale, "nav.next")}`}>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { barStyle, formatBytes, runEmbed, shown, type EmbedResponse, type Reason } from "@/lib/embed";
+import type { Locale } from "@/lib/i18n/t";
 import example from "@/lib/embed-example.json";
 import s from "./EmbedDemo.module.css";
 
@@ -16,7 +17,8 @@ export interface EmbedDemoLabels {
 const saved = example as EmbedResponse & { text: string };
 const full = saved.sizes[saved.sizes.length - 1].dims;
 
-export function EmbedDemo({ labels }: { labels: EmbedDemoLabels }) {
+export function EmbedDemo({ labels, locale }: { labels: EmbedDemoLabels; locale: Locale }) {
+  const three = { minimumFractionDigits: 3, maximumFractionDigits: 3 };
   const [text, setText] = useState(saved.text);
   const [ownKey, setOwnKey] = useState("");
   const [data, setData] = useState<EmbedResponse>(saved);
@@ -46,7 +48,7 @@ export function EmbedDemo({ labels }: { labels: EmbedDemoLabels }) {
   }
 
   return (
-    <div className={`${s.demo} wide`} aria-busy={busy}>
+    <div className={`${s.demo} wide`} aria-busy={busy} data-ui>
       <form onSubmit={submit}>
         <label htmlFor="embed-text" className={s.label}>{labels.inputLabel}</label>
         <div className={s.row}>
@@ -69,8 +71,8 @@ export function EmbedDemo({ labels }: { labels: EmbedDemoLabels }) {
       <div className={s.sizes}>
         {data.sizes.map((size) => (
           <div key={size.dims} className={s.size}>
-            <p className={`${s.big} num`}>{size.dims.toLocaleString()} {labels.numbers}</p>
-            <p className={`${s.per} num`}>{formatBytes(size.bytes)} {labels.perPassage}</p>
+            <p className={s.big}>{size.dims.toLocaleString(locale)} {labels.numbers}</p>
+            <p className={`${s.per} num`}>{formatBytes(size.bytes, locale)} {labels.perPassage}</p>
             <div className={s.length} aria-hidden="true">
               <motion.span key={run} style={{ width: `${(100 * size.dims) / full}%`, originX: 0 }} initial={grow} animate={growTo} />
             </div>
@@ -80,7 +82,7 @@ export function EmbedDemo({ labels }: { labels: EmbedDemoLabels }) {
                   <span className={s.bar} style={styleOf(barStyle(v))}>
                     <motion.span key={run} className={s.fill} style={{ originX: v < 0 ? 1 : 0 }} initial={grow} animate={growTo} />
                   </span>
-                  <span className={s.v}>{v.toFixed(3)}</span>
+                  <span className={s.v}>{v.toLocaleString(locale, three)}</span>
                 </li>
               ))}
             </ol>

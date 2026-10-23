@@ -22,12 +22,15 @@ export default async function Home({ params }: Params) {
         <LangSwitch locale={lang} path="" />
       </header>
       <Reveal className={s.main}>
-        <h1>{t(lang, "site.title")}</h1>
-        <p className={s.tagline}>{t(lang, "site.tagline")}</p>
-        <h2>{t(lang, "nav.lessons")}</h2>
-        <ol className={s.course}>
-          {lessons.map((l) => (
-            <li key={l.slug}>
+        <div className={s.intro}>
+          <h1 className="rise">{t(lang, "site.title")}</h1>
+          <p className={`${s.tagline} rise`} style={{ "--i": 1 } as React.CSSProperties}>{t(lang, "site.tagline")}</p>
+        </div>
+        <section className={s.course}>
+          <h2 className="rise" style={{ "--i": 2 } as React.CSSProperties}>{t(lang, "nav.lessons")}</h2>
+          <ol>
+          {lessons.map((l, i) => (
+            <li key={l.slug} className="rise" style={{ "--i": 3 + i } as React.CSSProperties}>
               {l.ready ? (
                 <Link href={`/${lang}/lessons/${l.slug}`}>{t(lang, l.titleKey)}</Link>
               ) : (
@@ -35,7 +38,8 @@ export default async function Home({ params }: Params) {
               )}
             </li>
           ))}
-        </ol>
+          </ol>
+        </section>
       </Reveal>
     </>
   );

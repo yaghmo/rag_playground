@@ -16,7 +16,7 @@
 @media (min-width: 48rem) { .sizes { grid-template-columns: 1fr 1fr; } }
 .size { background: var(--sheet); border-radius: var(--radius); padding: var(--space-3); transition: opacity 200ms; }
 .demo[aria-busy="true"] .size { opacity: 0.55; }
-.big { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1.1; }
+.big { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1.1; }
 .per { margin: 0.25rem 0 var(--space-2); color: var(--soft); }
 .length { height: 0.5rem; background: var(--step); border-radius: 999px; overflow: hidden; margin-bottom: var(--space-2); }
 .length span { display: block; height: 100%; background: var(--acc); border-radius: 999px; }
