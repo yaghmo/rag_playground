@@ -3,6 +3,7 @@ import { t, type Locale } from "@/lib/i18n/t";
 import { lessons, neighbours } from "@/lib/registry";
 import { LangSwitch } from "./LangSwitch";
 import { RailFold } from "./RailFold";
+import { Reveal } from "./Reveal";
 import s from "./LessonLayout.module.css";
 
 interface Props {
@@ -44,7 +45,7 @@ export function LessonLayout({ locale, slug, lead, toc, children }: Props) {
           </RailFold>
         </nav>
 
-        <main className={s.sheet}>
+        <Reveal className={s.sheet}>
           <h1>{t(locale, lesson.titleKey)}</h1>
           <p className={s.lead}>{lead}</p>
           {children}
@@ -54,7 +55,7 @@ export function LessonLayout({ locale, slug, lead, toc, children }: Props) {
               {next && <Link rel="next" className={s.next} href={href(next.slug)}><span>{t(locale, "nav.next")}</span>{t(locale, next.titleKey)}</Link>}
             </nav>
           )}
-        </main>
+        </Reveal>
 
         <aside className={s.toc} aria-label={t(locale, "nav.onThisPage")}>
           <p className={s.tocTitle}>{t(locale, "nav.onThisPage")}</p>

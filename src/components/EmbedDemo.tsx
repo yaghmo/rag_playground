@@ -23,6 +23,10 @@ export function EmbedDemo({ labels }: { labels: EmbedDemoLabels }) {
   const [status, setStatus] = useState(labels.statusExample);
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState(false);
+  // bars grow from nothing on each run; the first render shows them at full size, script or not
+  const [run, setRun] = useState(0);
+  const grow = run ? { scaleX: 0 } : false;
+  const growTo = { scaleX: 1, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] as const } };
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -37,6 +41,7 @@ export function EmbedDemo({ labels }: { labels: EmbedDemoLabels }) {
       setStatus(labels.reasons[result.reason]);
       setLive(false);
     }
+    setRun((r) => r + 1);
     setBusy(false);
   }
 
@@ -67,12 +72,14 @@ export function EmbedDemo({ labels }: { labels: EmbedDemoLabels }) {
             <p className={`${s.big} num`}>{size.dims.toLocaleString()} {labels.numbers}</p>
             <p className={`${s.per} num`}>{formatBytes(size.bytes)} {labels.perPassage}</p>
             <div className={s.length} aria-hidden="true">
-              <motion.span initial={false} animate={{ width: `${(100 * size.dims) / full}%` }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }} />
+              <motion.span key={run} style={{ width: `${(100 * size.dims) / full}%`, originX: 0 }} initial={grow} animate={growTo} />
             </div>
             <ol className={`${s.head} num`} aria-label={labels.firstNumbers}>
               {size.head.map((v, j) => (
                 <li key={j}>
-                  <span className={s.bar} style={styleOf(barStyle(v))} />
+                  <span className={s.bar} style={styleOf(barStyle(v))}>
+                    <motion.span key={run} className={s.fill} style={{ originX: v < 0 ? 1 : 0 }} initial={grow} animate={growTo} />
+                  </span>
                   <span className={s.v}>{v.toFixed(3)}</span>
                 </li>
               ))}

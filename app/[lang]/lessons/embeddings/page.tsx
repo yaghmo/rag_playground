@@ -4,6 +4,7 @@ import { embeddings } from "@/lib/embeddings.content";
 import { LessonLayout } from "@/components/LessonLayout";
 import { Diagram, Finding, ForEngineers, TeamQuestion } from "@/components/blocks";
 import { EmbedDemo, type EmbedDemoLabels } from "@/components/EmbedDemo";
+import { CountUp } from "@/components/CountUp";
 import s from "./lesson.module.css";
 
 type Params = { params: Promise<{ lang: Locale }> };
@@ -105,7 +106,9 @@ export default async function EmbeddingsLesson({ params }: Params) {
       <EmbedDemo labels={demoLabels(lang)} />
 
       <h2 id="finding" className="visually-hidden">{c.findingTitle}</h2>
-      <Finding figure={c.findingFigure} text={c.findingText} sample={c.findingSample} />
+      <Finding figure={c.findingFigure} text={c.findingText} sample={c.findingSample}>
+        <CountUp text={c.findingFigure} />
+      </Finding>
 
       <TeamQuestion locale={lang} id="team">{c.teamQuestion}</TeamQuestion>
 

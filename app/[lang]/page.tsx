@@ -3,6 +3,7 @@ import Link from "next/link";
 import { t, type Locale } from "@/lib/i18n/t";
 import { lessons } from "@/lib/registry";
 import { LangSwitch } from "@/components/LangSwitch";
+import { Reveal } from "@/components/Reveal";
 import s from "./home.module.css";
 
 type Params = { params: Promise<{ lang: Locale }> };
@@ -20,7 +21,7 @@ export default async function Home({ params }: Params) {
         <span className={s.wordmark}>{t(lang, "site.title")}</span>
         <LangSwitch locale={lang} path="" />
       </header>
-      <main className={s.main}>
+      <Reveal className={s.main}>
         <h1>{t(lang, "site.title")}</h1>
         <p className={s.tagline}>{t(lang, "site.tagline")}</p>
         <h2>{t(lang, "nav.lessons")}</h2>
@@ -35,7 +36,7 @@ export default async function Home({ params }: Params) {
             </li>
           ))}
         </ol>
-      </main>
+      </Reveal>
     </>
   );
 }

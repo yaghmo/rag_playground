@@ -23,5 +23,5 @@
 .head { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; font-size: var(--size-small); }
 .head li { display: grid; grid-template-columns: 1fr 4.5rem; align-items: center; gap: var(--space-1); }
 .bar { position: relative; height: 0.5rem; background: var(--bg); border-radius: 999px; }
-.bar::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--l); width: var(--w); background: var(--acc); border-radius: 999px; transition: left 320ms cubic-bezier(0.16, 1, 0.3, 1), width 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+.fill { position: absolute; top: 0; bottom: 0; left: var(--l); width: var(--w); background: var(--acc); border-radius: 999px; }
 .v { text-align: right; }
