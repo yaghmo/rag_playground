@@ -5,6 +5,7 @@ import { LessonLayout } from "@/components/LessonLayout";
 import { Diagram, Finding, ForEngineers, TeamQuestion } from "@/components/blocks";
 import { EmbedDemo, type EmbedDemoLabels } from "@/components/EmbedDemo";
 import { CountUp } from "@/components/CountUp";
+import { PipelineDiagram } from "@/components/PipelineDiagram";
 import s from "./lesson.module.css";
 
 type Params = { params: Promise<{ lang: Locale }> };
@@ -82,23 +83,7 @@ export default async function EmbeddingsLesson({ params }: Params) {
       <h2 id="real">{c.realTitle}</h2>
       <p>{c.real}</p>
       <Diagram caption={c.pipelineCaption}>
-        <svg viewBox="0 0 760 200" role="img" aria-label={c.pipelineCaption} className={s.pipeline}>
-          <defs>
-            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" fill="var(--soft)" />
-            </marker>
-          </defs>
-          <g className={s.node}><rect x="10" y="30" width="130" height="50" rx="4" fill="var(--sheet)" /><text x="75" y="61">{c.pipeline.passage}</text></g>
-          <g className={s.node}><rect x="10" y="120" width="130" height="50" rx="4" fill="var(--sheet)" /><text x="75" y="151">{c.pipeline.question}</text></g>
-          <g className={s.node}><rect x="210" y="75" width="150" height="50" rx="4" fill="var(--acc)" /><text x="285" y="106" fill="var(--sheet)">{c.pipeline.embedder}</text></g>
-          <g className={s.node}><rect x="430" y="75" width="150" height="50" rx="4" fill="var(--sheet)" /><text x="505" y="99">{c.pipeline.numbers}</text><text x="505" y="116" className={s.small}>[0.12, −0.40, …]</text></g>
-          <g className={s.node}><rect x="640" y="75" width="110" height="50" rx="4" fill="var(--sheet)" /><text x="695" y="106">{c.pipeline.index}</text></g>
-          <path d="M140 55 C180 55 180 90 208 95" className={s.link} markerEnd="url(#arrow)" />
-          <path d="M140 145 C180 145 180 110 208 105" className={s.link} markerEnd="url(#arrow)" />
-          <path d="M360 100 H428" className={s.link} markerEnd="url(#arrow)" />
-          <path d="M580 100 H638" className={s.link} markerEnd="url(#arrow)" />
-          <text x="695" y="155" className={s.small}>{c.pipeline.closest}</text>
-        </svg>
+        <PipelineDiagram labels={c.pipeline} title={c.pipelineCaption} />
       </Diagram>
 
       <h2 id="try">{c.tryTitle}</h2>

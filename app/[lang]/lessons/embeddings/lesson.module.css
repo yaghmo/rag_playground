@@ -10,7 +10,3 @@
 .axis { font-size: 14px; fill: var(--soft); }
 .pt { font-size: 14px; fill: var(--ink); }
 
-.node text { font-size: 17px; text-anchor: middle; fill: var(--ink); font-weight: 600; }
-.node text[fill] { fill: var(--sheet); }
-.node .small, .small { font-size: 13px; font-weight: 400; fill: var(--soft); text-anchor: middle; }
-.link { fill: none; stroke: var(--soft); stroke-width: 2; }

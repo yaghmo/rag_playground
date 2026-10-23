@@ -1,0 +1,14 @@
+.svg { display: block; width: 100%; height: auto; }
+.wide { display: none; }
+@media (min-width: 40rem) { .wide { display: block; } .tall { display: none; } }
+.tall { max-width: 26rem; margin: 0 auto; }
+
+.node rect { fill: var(--sheet); }
+.node text { font-size: 17px; font-weight: 600; text-anchor: middle; fill: var(--ink); }
+.node .note { font-size: 13px; font-weight: 400; fill: var(--soft); }
+.hot rect { fill: var(--acc); }
+.hot text, .hot .note { fill: var(--sheet); }
+
+/* pathLength=1: dasharray 1 lets the arrow draw from 0 to 1 */
+.link { fill: none; stroke: var(--soft); stroke-width: 2; stroke-dasharray: 1; }
+.dashed { stroke-dasharray: 0.06 0.05; }
