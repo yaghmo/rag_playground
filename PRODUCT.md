@@ -8,8 +8,9 @@ web
 
 ## Stack
 
-Astro 7 static site (EN default, FR under `/fr/`), Python functions on Vercel for the live demos, Upstash Redis
-for the daily quota counters. Chosen by Claude, accepted by the user with the design (2026-10-23).
+Next.js App Router, every page static under `/en/` and `/fr/` (`/` redirects to `/en`), Motion for React for the
+motion layer, Python functions on Vercel for the live demos, Upstash Redis for the daily quota counters. Moved from
+Astro to Next.js on 2026-10-23 for the motion and diagram work.
 
 ## Users
 
