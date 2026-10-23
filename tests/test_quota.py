@@ -1,0 +1,49 @@
+from datetime import date, datetime, timezone
+
+import pytest
+
+from conftest import FakeStore
+from _lib.quota import CapReached, KeyPool, WindowClosed, pacific_date
+
+
+def pool(keys, cap, until=None, today=date(2026, 10, 23)):
+    return KeyPool(FakeStore(), keys, cap, until, today=lambda: today)
+
+
+def test_takes_first_key_until_cap():
+    p = pool(["a", "b"], cap=2)
+    assert [p.take()[0] for _ in range(3)] == [0, 0, 1]
+
+
+def test_all_keys_capped_raises():
+    p = pool(["a", "b"], cap=1)
+    p.take(), p.take()
+    with pytest.raises(CapReached):
+        p.take()
+
+
+def test_window_closed_raises():
+    p = pool(["a"], cap=5, until=date(2026, 11, 20), today=date(2026, 11, 21))
+    with pytest.raises(WindowClosed):
+        p.take()
+
+
+def test_last_day_of_window_still_open():
+    p = pool(["a"], cap=5, until=date(2026, 11, 20), today=date(2026, 11, 20))
+    assert p.take() == (0, "a")
+
+
+def test_empty_keys_are_skipped():
+    p = pool(["", "b"], cap=5)
+    assert p.take() == (1, "b")
+
+
+def test_counter_key_uses_pacific_date_and_expires():
+    store = FakeStore()
+    KeyPool(store, ["a"], 5, None, today=lambda: date(2026, 10, 23)).take()
+    assert store.data == {"quota:0:2026-10-23": 1}
+    assert store.ttl["quota:0:2026-10-23"] == 2 * 24 * 3600
+
+
+def test_pacific_date_lags_utc():
+    assert pacific_date(datetime(2026, 10, 24, 6, 0, tzinfo=timezone.utc)) == date(2026, 10, 23)

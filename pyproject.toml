@@ -1,0 +1,15 @@
+[project]
+name = "rag-playground"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.12"
+dependencies = [
+    "google-genai>=2.33.0",
+    "tzdata>=2026.5",
+    "upstash-redis>=1.8.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
