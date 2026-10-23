@@ -1,0 +1,76 @@
+import type { Locale } from "./i18n/t";
+
+/** Copy for lesson 3. Both locales share one shape, so a missing French line fails the type check. */
+const en = {
+  description: "What an embedding is, why meaning search needs one, and what a bigger one costs. With a live demo.",
+  idea: "An embedding turns a text into a list of numbers, so a computer can measure how close two meanings are.",
+  toyTitle: "A toy you can read",
+  toyIntro: "Imagine an embedding with only three numbers, each with a name.",
+  toyColumns: ["Text", "money", "animals", "length"],
+  toyRows: [
+    ["Revenue grew 12%", "0.9", "0.0", "0.2"],
+    ["Sales went up", "0.8", "0.0", "0.1"],
+    ["My dog sleeps a lot", "0.0", "0.9", "0.2"],
+  ],
+  toyPlotLabel: "The three texts placed by their money and animals numbers",
+  axisMoney: "money",
+  axisAnimals: "animals",
+  toyPoint: "“Revenue grew 12%” and “Sales went up” share no word, yet they sit close together. That is how a search by meaning finds “sales” when you typed “revenue”.",
+  realTitle: "The real thing",
+  real: "Real embedders do the same with hundreds or thousands of numbers. No single number has a name like “money”: the meaning is spread over all of them, and only the distances between texts count.",
+  pipelineCaption: "Every passage gets its numbers once, when the document is added. Each question gets its own numbers when it is asked, and the search looks for the passages closest to it.",
+  pipeline: { passage: "Passage", question: "Question", embedder: "Embedder", numbers: "Numbers", index: "Index", closest: "closest passages" },
+  tryTitle: "Try it",
+  tryIntro: "Type any sentence. Gemini turns it into 3,072 numbers; the short version keeps the first 768. Both still work for search, but one takes four times the storage.",
+  findingTitle: "What a bigger embedder bought",
+  findingFigure: "+7 → +2",
+  findingText: "A bigger embedder found the right page for 7 more questions in 100. Once the search knew which report to open, it added only 2.",
+  findingSample: "FinanceBench: 150 questions over 84 annual reports, right page in the first 10 results. bge-small (384 numbers) against bge-base (768). One run each.",
+  teamQuestion: "Which cheap fixes did we try before paying for a bigger model?",
+  engIntro: "What the demo does, in numbers.",
+  eng: [
+    "The model is gemini-embedding-2. It returns 3,072 numbers; the 768 shown are the first 768, rescaled to length 1. The model is trained so that a prefix still works (Matryoshka representation learning); Google recommends 768, 1,536 or 3,072.",
+    "Stored as 32-bit floats, a vector costs 4 bytes per number: 3 KB at 768, 12 KB at 3,072. For a million passages, that is about 3 GB against 12 GB, before any index.",
+    "The finding: page hit@10 went from 0.473 to 0.547 with plain search, and from 0.753 to 0.773 with the query planner of lesson 5.",
+  ],
+  engRequest: "The request the demo sends:",
+  toc: { toy: "A toy you can read", real: "The real thing", try: "Try it", finding: "What a bigger embedder bought", team: "A question for your team", eng: "For engineers" },
+};
+
+const fr: typeof en = {
+  description: "Ce qu'est un embedding, pourquoi la recherche par le sens en a besoin, et ce que coûte un plus gros. Avec une démo en direct.",
+  idea: "Un embedding transforme un texte en une liste de nombres, pour qu'un ordinateur puisse mesurer à quel point deux sens sont proches.",
+  toyTitle: "Un jouet lisible",
+  toyIntro: "Imaginez un embedding de trois nombres seulement, chacun avec un nom.",
+  toyColumns: ["Texte", "argent", "animaux", "longueur"],
+  toyRows: [
+    ["Le chiffre d'affaires a crû de 12 %", "0,9", "0,0", "0,2"],
+    ["Les ventes ont augmenté", "0,8", "0,0", "0,1"],
+    ["Mon chien dort beaucoup", "0,0", "0,9", "0,2"],
+  ],
+  toyPlotLabel: "Les trois textes placés selon leurs nombres argent et animaux",
+  axisMoney: "argent",
+  axisAnimals: "animaux",
+  toyPoint: "« Le chiffre d'affaires a crû » et « Les ventes ont augmenté » n'ont aucun mot en commun, et pourtant ils sont proches. C'est ainsi qu'une recherche par le sens trouve « ventes » quand vous tapez « chiffre d'affaires ».",
+  realTitle: "En vrai",
+  real: "Les vrais modèles font la même chose avec des centaines ou des milliers de nombres. Aucun nombre n'a de nom comme « argent » : le sens est réparti sur tous, et seules les distances entre textes comptent.",
+  pipelineCaption: "Chaque passage reçoit ses nombres une fois, quand le document est ajouté. Chaque question reçoit les siens quand elle est posée, et la recherche cherche les passages les plus proches.",
+  pipeline: { passage: "Passage", question: "Question", embedder: "Modèle", numbers: "Nombres", index: "Index", closest: "passages les plus proches" },
+  tryTitle: "Essayez",
+  tryIntro: "Tapez n'importe quelle phrase. Gemini la transforme en 3 072 nombres ; la version courte garde les 768 premiers. Les deux marchent pour chercher, mais l'une prend quatre fois plus de place.",
+  findingTitle: "Ce qu'a rapporté un plus gros modèle",
+  findingFigure: "+7 → +2",
+  findingText: "Un plus gros modèle a trouvé la bonne page pour 7 questions de plus sur 100. Une fois que la recherche savait quel rapport ouvrir, il n'en ajoutait plus que 2.",
+  findingSample: "FinanceBench : 150 questions sur 84 rapports annuels, bonne page dans les 10 premiers résultats. bge-small (384 nombres) contre bge-base (768). Un passage chacun.",
+  teamQuestion: "Quelles solutions peu coûteuses avons-nous essayées avant de payer un plus gros modèle ?",
+  engIntro: "Ce que fait la démo, en chiffres.",
+  eng: [
+    "Le modèle est gemini-embedding-2. Il renvoie 3 072 nombres ; les 768 affichés sont les 768 premiers, remis à la longueur 1. Le modèle est entraîné pour qu'un préfixe reste utilisable (Matryoshka representation learning) ; Google recommande 768, 1 536 ou 3 072.",
+    "En flottants 32 bits, un vecteur coûte 4 octets par nombre : 3 Ko à 768, 12 Ko à 3 072. Pour un million de passages, environ 3 Go contre 12 Go, sans compter l'index.",
+    "Le résultat : page hit@10 de 0,473 à 0,547 en recherche simple, et de 0,753 à 0,773 avec le planificateur de requêtes de la leçon 5.",
+  ],
+  engRequest: "La requête envoyée par la démo :",
+  toc: { toy: "Un jouet lisible", real: "En vrai", try: "Essayez", finding: "Ce qu'a rapporté un plus gros modèle", team: "Une question pour votre équipe", eng: "Pour les ingénieurs" },
+};
+
+export const embeddings: Record<Locale, typeof en> = { en, fr };

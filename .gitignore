@@ -1,7 +1,5 @@
 # build output
-dist/
 # generated types
-.astro/
 
 # dependencies
 node_modules/
@@ -30,3 +28,6 @@ docs/superpowers/
 __pycache__/
 .superpowers/
 .claude/
+.next/
+next-env.d.ts
+.taste-skill/

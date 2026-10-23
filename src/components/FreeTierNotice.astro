@@ -1,9 +1,0 @@
----
-import { t, type Locale } from "../i18n/t";
-interface Props { locale: Locale }
-const { locale } = Astro.props;
----
-<p class="notice">{t(locale, "block.freeTier")}</p>
-<style>
-  .notice { margin: var(--space-1) 0 0; color: var(--soft); font-size: var(--size-small); }
-</style>

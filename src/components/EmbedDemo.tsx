@@ -1,0 +1,90 @@
+"use client";
+
+import { useState } from "react";
+import { motion } from "motion/react";
+import { barStyle, formatBytes, runEmbed, shown, type EmbedResponse, type Reason } from "@/lib/embed";
+import example from "@/lib/embed-example.json";
+import s from "./EmbedDemo.module.css";
+
+export interface EmbedDemoLabels {
+  inputLabel: string; run: string; running: string; ownKey: string; ownKeyHint: string;
+  statusExample: string; statusLive: string; statusOwn: string;
+  numbers: string; perPassage: string; firstNumbers: string; freeTier: string;
+  reasons: Record<Reason, string>;
+}
+
+const saved = example as EmbedResponse & { text: string };
+const full = saved.sizes[saved.sizes.length - 1].dims;
+
+export function EmbedDemo({ labels }: { labels: EmbedDemoLabels }) {
+  const [text, setText] = useState(saved.text);
+  const [ownKey, setOwnKey] = useState("");
+  const [data, setData] = useState<EmbedResponse>(saved);
+  const [status, setStatus] = useState(labels.statusExample);
+  const [busy, setBusy] = useState(false);
+  const [live, setLive] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setStatus(labels.running);
+    const result = await runEmbed(text, { fetch: window.fetch.bind(window), ownKey });
+    setData(shown(result, saved));
+    if (result.kind === "live") {
+      setStatus(result.data.source === "own" ? labels.statusOwn : labels.statusLive);
+      setLive(true);
+    } else {
+      setStatus(labels.reasons[result.reason]);
+      setLive(false);
+    }
+    setBusy(false);
+  }
+
+  return (
+    <div className={`${s.demo} wide`} aria-busy={busy}>
+      <form onSubmit={submit}>
+        <label htmlFor="embed-text" className={s.label}>{labels.inputLabel}</label>
+        <div className={s.row}>
+          <input id="embed-text" type="text" maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" />
+          <motion.button type="submit" disabled={busy} whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }}>
+            {labels.run}
+          </motion.button>
+        </div>
+        <details className={s.own}>
+          <summary>{labels.ownKey}</summary>
+          <label htmlFor="embed-key" className="visually-hidden">{labels.ownKey}</label>
+          <input id="embed-key" type="password" autoComplete="off" spellCheck={false} placeholder="AIza..." value={ownKey} onChange={(e) => setOwnKey(e.target.value)} />
+          <p className={s.hint}>{labels.ownKeyHint}</p>
+        </details>
+        <p className={s.notice}>{labels.freeTier}</p>
+      </form>
+
+      <p className={`${s.status} ${live ? s.live : ""}`} role="status" aria-live="polite">{status}</p>
+
+      <div className={s.sizes}>
+        {data.sizes.map((size) => (
+          <div key={size.dims} className={s.size}>
+            <p className={`${s.big} num`}>{size.dims.toLocaleString()} {labels.numbers}</p>
+            <p className={`${s.per} num`}>{formatBytes(size.bytes)} {labels.perPassage}</p>
+            <div className={s.length} aria-hidden="true">
+              <motion.span initial={false} animate={{ width: `${(100 * size.dims) / full}%` }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }} />
+            </div>
+            <ol className={`${s.head} num`} aria-label={labels.firstNumbers}>
+              {size.head.map((v, j) => (
+                <li key={j}>
+                  <span className={s.bar} style={styleOf(barStyle(v))} />
+                  <span className={s.v}>{v.toFixed(3)}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** "--l:50%;--w:25%" to a React style object. */
+function styleOf(css: string): React.CSSProperties {
+  return Object.fromEntries(css.split(";").map((p) => p.split(":"))) as React.CSSProperties;
+}

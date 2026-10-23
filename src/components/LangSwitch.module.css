@@ -1,0 +1,4 @@
+.lang { display: flex; gap: 0.25rem; }
+.lang a { padding: 0.25rem 0.625rem; border-radius: 999px; color: var(--soft); text-decoration: none; font-weight: 600; font-size: var(--size-small); transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+.lang a:hover { color: var(--ink); background: var(--step); }
+.lang a[aria-current] { background: var(--ink); color: var(--sheet); }

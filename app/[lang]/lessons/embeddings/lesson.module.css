@@ -1,0 +1,16 @@
+.toy { display: grid; gap: var(--space-3); align-items: center; margin: var(--space-3) 0; }
+@media (min-width: 64rem) { .toy { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.toy table { border-collapse: collapse; width: 100%; }
+.toy th, .toy td { text-align: left; padding: 0.5rem 0.75rem 0.5rem 0; }
+.toy thead th { color: var(--soft); font-weight: 600; font-size: var(--size-small); }
+.toy tbody tr:nth-child(odd) { background: var(--bg); }
+.toy tbody th { font-weight: 400; padding-left: 0.5rem; }
+.toy td { text-align: right; }
+.toy svg { width: 100%; height: auto; display: block; }
+.axis { font-size: 14px; fill: var(--soft); }
+.pt { font-size: 14px; fill: var(--ink); }
+
+.node text { font-size: 17px; text-anchor: middle; fill: var(--ink); font-weight: 600; }
+.node text[fill] { fill: var(--sheet); }
+.node .small, .small { font-size: 13px; font-weight: 400; fill: var(--soft); text-anchor: middle; }
+.link { fill: none; stroke: var(--soft); stroke-width: 2; }
