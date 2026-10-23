@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { runEmbed, formatBytes, type EmbedResponse } from "./embed";
+import { runEmbed, formatBytes, shown, type EmbedResponse } from "./embed";
 
 const ok: EmbedResponse = {
   model: "gemini-embedding-2",
@@ -25,7 +25,7 @@ describe("runEmbed", () => {
 
   it("falls back on 429", async () => {
     const r = await runEmbed("a", { fetch: fakeFetch(429, { error: "Try again tomorrow, or use your own key." }) });
-    expect(r).toEqual({ kind: "example", reason: "capped", message: "Try again tomorrow, or use your own key." });
+    expect(r).toEqual({ kind: "example", reason: "capped" });
   });
 
   it("falls back on 403", async () => {
@@ -33,9 +33,19 @@ describe("runEmbed", () => {
     expect(r.kind === "example" && r.reason).toBe("window");
   });
 
-  it("falls back on 400 with the server's message", async () => {
+  it("falls back on 400", async () => {
     const r = await runEmbed("", { fetch: fakeFetch(400, { error: "Type some text to embed." }) });
-    expect(r).toEqual({ kind: "example", reason: "bad-input", message: "Type some text to embed." });
+    expect(r).toEqual({ kind: "example", reason: "bad-input" });
+  });
+
+  it("falls back on 503 as unavailable", async () => {
+    const r = await runEmbed("a", { fetch: fakeFetch(503, { error: "not available" }) });
+    expect(r).toEqual({ kind: "example", reason: "unavailable" });
+  });
+
+  it("never passes the server's English text through", async () => {
+    const r = await runEmbed("a", { fetch: fakeFetch(429, { error: "English only" }) });
+    expect(JSON.stringify(r)).not.toContain("English only");
   });
 
   it("falls back on network error", async () => {
@@ -72,4 +82,12 @@ describe("barStyle", () => {
   it("draws a positive value right of the centre", () => expect(barStyle(0.0625)).toBe("--l:50%;--w:25%"));
   it("draws a negative value left of the centre", () => expect(barStyle(-0.0625)).toBe("--l:25%;--w:25%"));
   it("caps the bar at half the track", () => expect(barStyle(5)).toBe("--l:50%;--w:50%"));
+});
+
+describe("shown", () => {
+  const example = { ...ok, source: "site" as const };
+  const other: EmbedResponse = { ...ok, sizes: ok.sizes.map((s) => ({ ...s, head: s.head.map(() => 0.9) })) };
+  it("shows live data on success", () => expect(shown({ kind: "live", data: other }, example)).toBe(other));
+  it("goes back to the saved example on any fallback", () =>
+    expect(shown({ kind: "example", reason: "error" }, example)).toBe(example));
 });

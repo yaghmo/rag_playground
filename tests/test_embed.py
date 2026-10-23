@@ -115,3 +115,44 @@ def test_store_down_is_503():
     p = KeyPool(DownStore(), [SITE_KEY], 10, None, today=lambda: date(2026, 10, 23))
     status, body = embed.handle({"text": "a"}, {}, p, fn)
     assert status == 503 and SITE_KEY not in str(body)
+
+
+def test_blank_own_key_takes_the_counted_pool_path():
+    seen, fn = calls()
+    p = make_pool()
+    status, body = embed.handle({"text": "a"}, {"X-Gemini-Key": "\xa0"}, p, fn)
+    assert status == 200 and body["source"] == "site"
+    assert seen == [(SITE_KEY, "a")] and p.store.data["quota:0:2026-10-23"] == 1
+
+
+def test_blank_own_key_after_window_is_403():
+    _, fn = calls()
+    p = make_pool(until=date(2026, 11, 1), today=date(2026, 11, 2))
+    status, _ = embed.handle({"text": "a"}, {"X-Gemini-Key": " \xa0 "}, p, fn)
+    assert status == 403
+
+
+def test_one_visitor_cannot_drain_the_site_keys():
+    _, fn = calls()
+    p = make_pool(cap=100)
+    ip = {"x-forwarded-for": "203.0.113.7, 10.0.0.1"}
+    results = [embed.handle({"text": "a"}, ip, p, fn, client_cap=3)[0] for _ in range(4)]
+    assert results == [200, 200, 200, 429]
+    other = embed.handle({"text": "a"}, {"x-forwarded-for": "198.51.100.2"}, p, fn, client_cap=3)
+    assert other[0] == 200
+
+
+def test_client_limit_does_not_apply_to_own_key():
+    _, fn = calls()
+    p = make_pool(cap=100)
+    hdr = {"x-forwarded-for": "203.0.113.7", "X-Gemini-Key": OWN_KEY}
+    assert [embed.handle({"text": "a"}, hdr, p, fn, client_cap=1)[0] for _ in range(3)] == [200, 200, 200]
+
+
+def test_pool_from_vercel_kv_names(monkeypatch):
+    for k in ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"]:
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", SITE_KEY)
+    monkeypatch.setenv("KV_REST_API_URL", "https://example.upstash.io")
+    monkeypatch.setenv("KV_REST_API_TOKEN", "token")
+    assert embed._pool_from_env() is not None

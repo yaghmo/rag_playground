@@ -1,12 +1,11 @@
 export interface EmbedSize { dims: number; bytes: number; head: number[] }
 export interface EmbedResponse { model: string; sizes: EmbedSize[]; source: "site" | "own" }
 
-export type EmbedResult =
-  | { kind: "live"; data: EmbedResponse }
-  | { kind: "example"; reason: "capped" | "window" | "error" | "bad-input"; message: string };
+export type Reason = "capped" | "window" | "bad-input" | "unavailable" | "error";
+/** A failure carries only a reason; the page shows its own localized sentence for it. */
+export type EmbedResult = { kind: "live"; data: EmbedResponse } | { kind: "example"; reason: Reason };
 
-const REASONS: Partial<Record<number, "capped" | "window" | "bad-input">> = { 429: "capped", 403: "window", 400: "bad-input" };
-const FALLBACK = "The live demo did not answer. Showing the saved example.";
+const REASONS: Partial<Record<number, Reason>> = { 429: "capped", 403: "window", 400: "bad-input", 503: "unavailable" };
 
 function isEmbedResponse(x: unknown): x is EmbedResponse {
   const r = x as EmbedResponse;
@@ -22,12 +21,15 @@ export async function runEmbed(text: string, opts: { fetch: typeof fetch; ownKey
     const res = await opts.fetch("/api/embed", { method: "POST", headers, body: JSON.stringify({ text }) });
     const body = await res.json().catch(() => ({}));
     if (res.ok && isEmbedResponse(body)) return { kind: "live", data: body };
-    const reason = REASONS[res.status] ?? "error";
-    const message = typeof body?.error === "string" && reason !== "error" ? body.error : FALLBACK;
-    return { kind: "example", reason, message };
+    return { kind: "example", reason: REASONS[res.status] ?? "error" };
   } catch {
-    return { kind: "example", reason: "error", message: FALLBACK };
+    return { kind: "example", reason: "error" };
   }
+}
+
+/** What the demo shows after a run: the live result, or the saved example again. */
+export function shown(result: EmbedResult, example: EmbedResponse): EmbedResponse {
+  return result.kind === "live" ? result.data : example;
 }
 
 export function formatBytes(n: number): string {

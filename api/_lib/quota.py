@@ -43,3 +43,12 @@ class KeyPool:
             if used <= self.cap:
                 return i, key
         raise CapReached
+
+
+def client_allowed(store, client: str, cap: int, day: date) -> bool:
+    """Count one site-key request for this visitor today; False once they pass `cap`."""
+    counter = f"client:{client}:{day.isoformat()}"
+    used = store.incr(counter)
+    if used == 1:
+        store.expire(counter, COUNTER_TTL)
+    return used <= cap

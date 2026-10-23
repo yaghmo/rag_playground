@@ -59,8 +59,8 @@ default. Heavy steps (Docling, rerankers, the local model) appear as screenshots
 
 ## Evidence on Hand
 
-Results, tables and run logs in the private lab repo `RAG_playground_Entreprise` (`eval/RESULTS.md`,
-`eval/FINDINGS.md`, `eval/ARTICLE.md`, `eval/runs/`). No testimonials, users or press exist; never invent them.
+Results, tables and run logs from the author's experiments, kept in a separate private repository; the site
+receives exported results and saved outputs. No testimonials, users or press exist; never invent them.
 
 ## Product Principles
 

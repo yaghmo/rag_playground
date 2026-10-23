@@ -11,7 +11,10 @@ const full = example.sizes[example.sizes.length - 1].dims;
 <div class="demo wide" data-embed-demo data-full={full}
   data-label-example={t(locale, "embed.statusExample")} data-label-live={t(locale, "embed.statusLive")}
   data-label-own={t(locale, "embed.statusOwn")} data-label-running={t(locale, "embed.running")}
-  data-label-numbers={t(locale, "embed.numbers")} data-label-per={t(locale, "embed.perPassage")}>
+  data-label-numbers={t(locale, "embed.numbers")} data-label-per={t(locale, "embed.perPassage")}
+  data-reason-capped={t(locale, "embed.reason.capped")} data-reason-window={t(locale, "embed.reason.window")}
+  data-reason-bad-input={t(locale, "embed.reason.badInput")} data-reason-unavailable={t(locale, "embed.reason.unavailable")}
+  data-reason-error={t(locale, "embed.reason.error")}>
   <form class="ask">
     <label for="embed-text">{t(locale, "embed.inputLabel")}</label>
     <div class="row">
@@ -46,7 +49,8 @@ const full = example.sizes[example.sizes.length - 1].dims;
 </div>
 
 <script>
-  import { runEmbed, formatBytes, barStyle, type EmbedResponse } from "./embed";
+  import { runEmbed, formatBytes, barStyle, shown, type EmbedResponse } from "./embed";
+  import example from "../data/embed-example.json";
 
   for (const root of document.querySelectorAll<HTMLElement>("[data-embed-demo]")) {
     const form = root.querySelector("form")!;
@@ -75,12 +79,14 @@ const full = example.sizes[example.sizes.length - 1].dims;
       root.setAttribute("aria-busy", "true");
       status.textContent = label("labelRunning");
       const result = await runEmbed(text, { fetch: window.fetch.bind(window), ownKey });
+      render(shown(result, example as EmbedResponse));
       if (result.kind === "live") {
-        render(result.data);
         status.textContent = result.data.source === "own" ? label("labelOwn") : label("labelLive");
         root.dataset.state = "live";
       } else {
-        status.textContent = result.message;
+        // dataset keys: data-reason-bad-input -> reasonBadInput
+        const key = "reason" + result.reason.replace(/(^|-)(\w)/g, (_m, _d, c: string) => c.toUpperCase());
+        status.textContent = label(key);
         root.dataset.state = "example";
       }
       button.disabled = false;
