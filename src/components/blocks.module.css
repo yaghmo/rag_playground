@@ -20,3 +20,35 @@
 
 .question { margin: 0; font-size: var(--size-statement); line-height: 1.35; font-weight: 600; max-width: 34ch; }
 .notice { margin: var(--space-1) 0 0; color: var(--soft); font-size: var(--size-small); }
+
+.compare { margin: var(--space-4) 0; }
+.scroll { overflow-x: auto; background: var(--bg); border-radius: var(--radius); }
+.compare table { border-collapse: collapse; width: 100%; min-width: 34rem; }
+.compare th, .compare td { text-align: left; vertical-align: top; padding: 0.75rem 1rem; }
+.compare thead th { color: var(--soft); font-weight: 600; font-size: var(--size-small); }
+.compare tbody tr:nth-child(odd) { background: var(--sheet); }
+.compare tbody th { font-weight: 600; }
+.compare .hl, .compare tbody tr.hl { background: var(--acc-bg); }
+
+.saved { margin: var(--space-3) 0; background: var(--bg); border-radius: var(--radius); padding: var(--space-3); min-width: 0; }
+.savedTitle { font-weight: 600; margin-bottom: var(--space-1); }
+.savedBody { background: var(--sheet); border-radius: var(--radius); padding: var(--space-2); overflow-x: auto; }
+.savedBody pre { margin: 0; white-space: pre-wrap; font-size: var(--size-small); }
+
+/* a report page: cropped to 4:3, the pencil bar over the line that matters */
+.shot { margin: 0; }
+.crop {
+  display: block; position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--sheet);
+  border-radius: var(--radius); outline: 2px solid var(--step); outline-offset: -2px;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fromRight { transform-origin: right top; }
+.fromLeft { transform-origin: left top; }
+.inner { display: block; position: relative; }
+.inner img { display: block; width: 100%; height: auto; }
+.mark { position: absolute; left: 0; right: 0; background: var(--acc); opacity: 0.3; mix-blend-mode: multiply; }
+/* enlarge to read the small print: only with a mouse and room beside it; a phone already shows it full width */
+@media (hover: hover) and (min-width: 64rem) {
+  .crop { cursor: zoom-in; }
+  .crop:hover, .crop:focus-visible { transform: scale(1.75); z-index: 2; outline-color: var(--acc); }
+}

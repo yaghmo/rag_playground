@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { t, type Locale } from "@/lib/i18n/t";
 import s from "./blocks.module.css";
 
@@ -43,4 +44,57 @@ export function TeamQuestion({ locale, id, children }: { locale: Locale; id?: st
 
 export function FreeTierNotice({ locale }: { locale: Locale }) {
   return <p className={s.notice}>{t(locale, "block.freeTier")}</p>;
+}
+
+/** Options side by side, as a real table; a wide table scrolls inside its frame, never the page. */
+export function Compare({ caption, columns, rows, highlight }: { caption: string; columns: string[]; rows: string[][]; highlight?: number }) {
+  return (
+    <figure className={`${s.compare} wide`}>
+      <div className={s.scroll}>
+        <table>
+          <thead><tr>{columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r[0]} className={i === highlight ? s.hl : undefined}>
+                {r.map((cell, j) => (j === 0 ? <th key={j} scope="row">{cell}</th> : <td key={j}>{cell}</td>))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <figcaption className={s.caption}>{caption}</figcaption>
+    </figure>
+  );
+}
+
+/** A saved output from a real run, with where it came from printed under it. */
+export function Saved({ title, source, children }: { title: string; source: string; children: React.ReactNode }) {
+  return (
+    <figure className={s.saved}>
+      <figcaption className={s.savedTitle}>{title}</figcaption>
+      <div className={s.savedBody}>{children}</div>
+      <p className={s.caption}>{source}</p>
+    </figure>
+  );
+}
+
+/**
+ * A cropped report page with an optional pencil bar over one line. On a desktop with a mouse it enlarges on
+ * hover or keyboard focus so the small print can be read; `zoomFrom` is the edge it grows away from.
+ */
+export function Shot({ src, alt, width, height, caption, mark, zoomFrom = "right" }: {
+  src: string; alt: string; width: number; height: number; caption: string;
+  mark?: { top: string; height: string }; zoomFrom?: "left" | "right";
+}) {
+  return (
+    <figure className={s.shot}>
+      <span className={`${s.crop} ${zoomFrom === "left" ? s.fromLeft : s.fromRight}`} tabIndex={0}>
+        <span className={s.inner}>
+          <Image src={src} alt={alt} width={width} height={height} sizes="(min-width: 64rem) 40rem, 90vw" />
+          {mark && <span className={s.mark} style={{ top: mark.top, height: mark.height }} />}
+        </span>
+      </span>
+      <figcaption className={s.caption}>{caption}</figcaption>
+    </figure>
+  );
 }

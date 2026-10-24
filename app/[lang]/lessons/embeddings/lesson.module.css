@@ -33,9 +33,3 @@
 .tryHead { display: grid; gap: var(--space-3); align-items: start; }
 .tryHead > p { margin: 0; max-width: var(--measure); }
 @media (min-width: 64rem) { .tryHead { grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--space-4); } }
-.source { margin: 0; }
-.crop { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--sheet); border-radius: var(--radius); outline: 2px solid var(--step); outline-offset: -2px; }
-.inner { display: block; position: relative; }
-.inner img { display: block; width: 100%; height: auto; }
-.mark { position: absolute; left: 0; right: 0; background: var(--acc); opacity: 0.3; mix-blend-mode: multiply; }
-.source figcaption { margin-top: var(--space-1); font-size: var(--size-small); }

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { t, type Locale } from "@/lib/i18n/t";
 import { embeddings } from "@/lib/embeddings.content";
 import { LessonLayout } from "@/components/LessonLayout";
-import { Diagram, Finding, ForEngineers, TeamQuestion } from "@/components/blocks";
+import { Diagram, Finding, ForEngineers, Shot, TeamQuestion } from "@/components/blocks";
 import { EmbedDemo, type EmbedDemoLabels } from "@/components/EmbedDemo";
 import { CountUp } from "@/components/CountUp";
 import { PipelineDiagram } from "@/components/PipelineDiagram";
@@ -90,16 +89,8 @@ export default async function EmbeddingsLesson({ params }: Params) {
       <h2 id="try">{c.tryTitle}</h2>
       <div className={`${s.tryHead} wide`}>
         <p>{c.tryIntro}</p>
-        <figure className={s.source}>
-          <span className={s.crop}>
-            <span className={s.inner}>
-              <Image src="/reports/3m-2018-p58.webp" alt="" width={1158} height={1072} sizes="(min-width: 64rem) 22rem, 90vw" />
-              {/* "Total current assets 13,709", as a fraction of the cropped page's height */}
-              <span className={s.mark} style={{ top: "34.2%", height: "2.2%" }} />
-            </span>
-          </span>
-          <figcaption>{c.trySource}</figcaption>
-        </figure>
+        {/* "Total current assets 13,709", as a fraction of the cropped page's height */}
+        <Shot src="/reports/3m-2018-p58.webp" alt={c.tryShotAlt} width={1158} height={1072} caption={c.trySource} mark={{ top: "34.2%", height: "2.2%" }} />
       </div>
       <EmbedDemo labels={demoLabels(lang)} locale={lang} />
 

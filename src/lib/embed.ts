@@ -1,11 +1,10 @@
+import { postDemo, type DemoResult } from "./demo";
+
 export interface EmbedSize { dims: number; bytes: number; head: number[] }
 export interface EmbedResponse { model: string; sizes: EmbedSize[]; source: "site" | "own" }
 
-export type Reason = "capped" | "window" | "bad-input" | "unavailable" | "error";
-/** A failure carries only a reason; the page shows its own localized sentence for it. */
-export type EmbedResult = { kind: "live"; data: EmbedResponse } | { kind: "example"; reason: Reason };
-
-const REASONS: Partial<Record<number, Reason>> = { 429: "capped", 403: "window", 400: "bad-input", 503: "unavailable" };
+export type { Reason } from "./demo";
+export type EmbedResult = DemoResult<EmbedResponse>;
 
 function isEmbedResponse(x: unknown): x is EmbedResponse {
   const r = x as EmbedResponse;
@@ -13,18 +12,8 @@ function isEmbedResponse(x: unknown): x is EmbedResponse {
 }
 
 /** Ask the embed function for a live result; any failure comes back as a reason to keep the saved example. */
-export async function runEmbed(text: string, opts: { fetch: typeof fetch; ownKey?: string }): Promise<EmbedResult> {
-  const headers: Record<string, string> = { "content-type": "application/json" };
-  const own = opts.ownKey?.trim();
-  if (own) headers["X-Gemini-Key"] = own;
-  try {
-    const res = await opts.fetch("/api/embed", { method: "POST", headers, body: JSON.stringify({ text }) });
-    const body = await res.json().catch(() => ({}));
-    if (res.ok && isEmbedResponse(body)) return { kind: "live", data: body };
-    return { kind: "example", reason: REASONS[res.status] ?? "error" };
-  } catch {
-    return { kind: "example", reason: "error" };
-  }
+export function runEmbed(text: string, opts: { fetch: typeof fetch; ownKey?: string }): Promise<EmbedResult> {
+  return postDemo("/api/embed", { text }, isEmbedResponse, opts);
 }
 
 /** What the demo shows after a run: the live result, or the saved example again. */
