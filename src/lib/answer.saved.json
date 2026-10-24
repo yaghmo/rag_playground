@@ -1,0 +1,31 @@
+{
+ "id": "financebench_id_01351",
+ "question": "How much has the effective tax rate of American Express changed between FY2021 and FY2022?",
+ "reference": "The effective tax rate for American Express has changed/dropped from 24.6% in FY 2021 to 21.6% in FY 2022.",
+ "items": [
+  {
+   "key": "planned@1",
+   "answer": "The context provided does not contain information about the effective tax rate of American Express or any changes in it between FY2021 and FY2022 [1]. Therefore, I don't know the answer to this question based on the given context.",
+   "correct": false,
+   "foundPage": false
+  },
+  {
+   "key": "planned@2",
+   "answer": "The effective tax rate of American Express changed from 24.6 percent in FY2021 to 21.6 percent in FY2022, a decrease of 3.0 percentage points [2].",
+   "correct": true,
+   "foundPage": false
+  },
+  {
+   "key": "planned@3",
+   "answer": "The effective tax rate of American Express changed from 24.6 percent in FY2021 to 21.6 percent in FY2022, resulting in a decrease of 3.0 percentage points [2].",
+   "correct": true,
+   "foundPage": false
+  },
+  {
+   "key": "planned",
+   "answer": "The effective tax rate of American Express changed from 24.6 percent in FY2021 to 21.6 percent in FY2022, resulting in a decrease of 3.0 percentage points [2].",
+   "correct": true,
+   "foundPage": false
+  }
+ ]
+}

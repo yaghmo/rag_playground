@@ -1,0 +1,31 @@
+{
+ "id": "financebench_id_02024",
+ "question": "As of FY 2021, how much did Verizon expect to pay for its retirees in 2024?",
+ "reference": "The estimated pension benefits were $1097 million, and the estimated health care and life insurance benefits were $862 million.",
+ "items": [
+  {
+   "key": "planned",
+   "answer": "Based on the provided context, there is no specific information indicating how much Verizon expected to pay for its retirees in 2024. The context mentions that postretirement benefit payments include estimated future payments and that these estimates are subject to change based on changes to assumptions and future plan performance [2]. However, it does not provide a specific figure for the year 2024. Therefore, I don't know the exact amount Verizon expected to pay for its retirees in 2024.",
+   "correct": false,
+   "foundPage": true
+  },
+  {
+   "key": "typed",
+   "answer": "Based on the provided context, there is no specific information indicating how much Verizon expected to pay for its retirees in 2024. The context mentions that postretirement benefit payments include estimated future payments and that these estimates are subject to change based on changes to assumptions and future plan performance [2]. However, it does not provide a specific figure for the year 2024. Therefore, I don't know the exact amount Verizon expected to pay for its retirees in 2024.",
+   "correct": false,
+   "foundPage": true
+  },
+  {
+   "key": "reranked",
+   "answer": "As of FY 2021, Verizon expected to pay $1,097 million for pension benefits and $862 million for health care and life benefits to its retirees in 2024 [2].",
+   "correct": true,
+   "foundPage": true
+  },
+  {
+   "key": "typed+reranked@3",
+   "answer": "As of FY 2021, Verizon expected to pay $1,097 million for pension benefits and $862 million for health care and life benefits to its retirees in 2024 [2].",
+   "correct": true,
+   "foundPage": true
+  }
+ ]
+}
