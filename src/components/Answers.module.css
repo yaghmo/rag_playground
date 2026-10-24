@@ -11,5 +11,5 @@
 .verdict { font-weight: 700; font-size: var(--size-small); }
 .right .verdict { color: var(--acc-ink); }
 .wrong .verdict { color: var(--soft); }
-.answer { margin: 0; font-size: var(--size-small); max-width: var(--measure); }
+.answer { margin: 0; max-width: var(--measure); }
 .note { margin: 0.375rem 0 0; font-size: var(--size-small); color: var(--soft); }

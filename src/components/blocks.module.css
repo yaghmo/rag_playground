@@ -7,7 +7,7 @@
   display: grid; gap: var(--space-2) var(--space-4); align-items: center;
   background: var(--acc-bg); border-radius: var(--radius); padding: var(--space-4); margin: var(--space-5) 0;
 }
-.figure { margin: 0; font-size: clamp(3rem, 2rem + 3vw, 4.5rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.04em; color: var(--acc-ink); white-space: nowrap; }
+.figure { margin: 0; font-size: clamp(3rem, 2rem + 3vw, 4.5rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.04em; color: var(--acc-ink); text-wrap: balance; }
 .findingText { margin: 0 0 var(--space-1); font-size: 1.25rem; line-height: 1.35; max-width: 50ch; }
 .sample { margin: 0; color: var(--acc-ink); font-size: var(--size-small); max-width: 60ch; }
 @media (min-width: 48rem) { .finding { grid-template-columns: auto minmax(0, 1fr); } }
@@ -18,7 +18,7 @@
 .engBody { padding: 0 var(--space-3) var(--space-3); }
 .engBody pre { background: var(--sheet); padding: var(--space-2); border-radius: var(--radius); overflow-x: auto; line-height: 1.5; }
 
-.question { margin: 0; font-size: var(--size-statement); line-height: 1.35; font-weight: 600; max-width: 34ch; }
+.question { margin: 0; font-size: var(--size-statement); line-height: 1.35; font-weight: 600; max-width: 34ch; text-wrap: balance; }
 .notice { margin: var(--space-1) 0 0; color: var(--soft); font-size: var(--size-small); }
 
 .compare { margin: var(--space-4) 0; }

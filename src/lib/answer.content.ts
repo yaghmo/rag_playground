@@ -84,9 +84,9 @@ const fr: typeof en = {
   engIntro: "Les réglages derrière la leçon.",
   eng: [
     "Générateur : Qwen3-8B (Q4) sur un GPU de portable de 8 Go, température 0, 512 tokens de sortie, réflexion désactivée. Réflexion activée : 2 048 tokens de raisonnement en plus des 512 de la réponse.",
-    "Notation : une référence qui n'est qu'un nombre est comparée dans le code (à 1 % près, ou égale à sa précision) ; le reste est jugé par Gemini Flash-Lite contre la référence et sa justification. « Je ne sais pas » compte comme faux.",
+    "Notation : une référence qui n'est qu'un nombre est comparée dans le code (à 1 % près, ou égale à sa précision) ; le reste est jugé par Gemini Flash-Lite contre la référence et sa justification. « Je ne sais pas » compte comme faux.",
     "Avec 5 passages, le modèle disait ne pas savoir pour 26 questions sur 100 ; avec toutes les bonnes pages, pour 9.",
-    "Avec toutes les pages de la bonne preuve, le modèle échouait encore sur 37 questions sur 150 : environ 75 % est le plafond de tout changement de recherche avec ce modèle et ce prompt.",
+    "Avec toutes les pages de la bonne preuve, le modèle échouait encore sur 37 questions sur 150 : environ 75 % est le plafond de tout changement de recherche avec ce modèle et ce prompt.",
   ],
   toc: { flow: "La dernière étape", compare: "Combien de passages, et la réflexion", demo: "Une question, plus de passages", finding: "Trouver la page n'est pas répondre", team: "Une question pour votre équipe", eng: "Pour les ingénieurs" },
 };

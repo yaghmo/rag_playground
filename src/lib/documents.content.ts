@@ -75,7 +75,7 @@ const fr: typeof en = {
   eng: [
     "L'application lit les PDF, Word et PowerPoint avec Docling, hors ligne, avec OCR et tableaux gardés en Markdown, et les formats texte avec markitdown. Les tests de recherche utilisaient le texte de pypdfium2, assez rapide pour comparer des réglages.",
     "Docling a pris 52,7 s sur cette seule page, surtout pour charger ses modèles de mise en page et de tableaux ; par page, c'est bien moins. Le laboratoire a mesuré environ six minutes par rapport de 100 pages sur CPU.",
-    "La règle testée : sur une page à plus de 8 % de chiffres, les lignes au-dessus de la première ligne de chiffres (64 tokens au plus) ouvrent chaque passage découpé dans cette page, à l'intérieur du budget de 256 tokens. 43 902 passages sont devenus 44 773 (+2,0 %).",
+    "La règle testée : sur une page à plus de 8 % de chiffres, les lignes au-dessus de la première ligne de chiffres (64 tokens au plus) ouvrent chaque passage découpé dans cette page, à l'intérieur du budget de 256 tokens. 43 902 passages sont devenus 44 773 (+2,0 %).",
     "Le page hit@10 du planificateur est passé de 0,753 à 0,780 avec les en-têtes ; les réponses ont plus bougé que la recherche. Sur les 14 corrigées, 8 avaient la bonne page dans les 5 passages avant comme après.",
   ],
   toc: { flow: "La première étape", compare: "Trois lecteurs", page: "Une page, lue trois fois", header: "Pourquoi la ligne d'en-tête compte", finding: "Ce qu'a rapporté la ligne d'en-tête", team: "Une question pour votre équipe", eng: "Pour les ingénieurs" },

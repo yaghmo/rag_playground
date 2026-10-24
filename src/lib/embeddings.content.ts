@@ -51,7 +51,7 @@ const fr: typeof en = {
   toyIntro: "Imaginez un embedding de trois nombres seulement, chacun avec un nom.",
   toyColumns: ["Texte", "argent", "animaux", "longueur"],
   toyRows: [
-    ["Le chiffre d'affaires a crû de 12 %", "0,9", "0,0", "0,2"],
+    ["Le chiffre d'affaires a crû de 12 %", "0,9", "0,0", "0,2"],
     ["Les ventes ont augmenté", "0,8", "0,0", "0,1"],
     ["Mon chien dort beaucoup", "0,0", "0,9", "0,2"],
   ],
