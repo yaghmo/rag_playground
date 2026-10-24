@@ -25,8 +25,9 @@ def pacific_date(now: datetime | None = None) -> date:
 
 class KeyPool:
     def __init__(self, store, keys: list[str], cap: int, until: date | None,
-                 today: Callable[[], date] = pacific_date):
-        self.store, self.keys, self.cap, self.until, self.today = store, keys, cap, until, today
+                 today: Callable[[], date] = pacific_date, name: str = "quota"):
+        # `name` keeps each demo's counters apart (generation and embedding have separate free quotas)
+        self.store, self.keys, self.cap, self.until, self.today, self.name = store, keys, cap, until, today, name
 
     def take(self) -> tuple[int, str]:
         """Count one use on the first key under its cap and return (index, key)."""
@@ -36,7 +37,7 @@ class KeyPool:
         for i, key in enumerate(self.keys):
             if not key:
                 continue
-            counter = f"quota:{i}:{day.isoformat()}"
+            counter = f"{self.name}:{i}:{day.isoformat()}"
             used = self.store.incr(counter)
             if used == 1:
                 self.store.expire(counter, COUNTER_TTL)
