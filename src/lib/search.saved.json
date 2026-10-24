@@ -1,0 +1,71 @@
+{
+ "source": "FinanceBench run of 2 October 2026: 150 questions, 84 reports, passages of 256 tokens with the report name, top 3 pages per search mode.",
+ "questions": [
+  {
+   "id": "financebench_id_04209",
+   "question": "Using only the information within the balance sheet, how much total assets did Costco have at the end of FY2021? Answer in USD millions.",
+   "evidence": [
+    "COSTCO_2021_10K#38"
+   ],
+   "modes": {
+    "bm25": {
+     "rank": null,
+     "top": [
+      "COSTCO_2021_10K#30",
+      "BLOCK_2016_10K#86",
+      "AES_2022_10K#149"
+     ]
+    },
+    "vector": {
+     "rank": 1,
+     "top": [
+      "COSTCO_2021_10K#38",
+      "COSTCO_2021_10K#58",
+      "COSTCO_2021_10K#29"
+     ]
+    },
+    "hybrid@0.1": {
+     "rank": 1,
+     "top": [
+      "COSTCO_2021_10K#38",
+      "COSTCO_2021_10K#58",
+      "COSTCO_2021_10K#29"
+     ]
+    }
+   }
+  },
+  {
+   "id": "financebench_id_01474",
+   "question": "As of FY2023Q1, why did Pepsico raise full year guidance for FY2023?",
+   "evidence": [
+    "PEPSICO_2023Q1_EARNINGS#1"
+   ],
+   "modes": {
+    "bm25": {
+     "rank": 2,
+     "top": [
+      "PEPSICO_2023Q1_EARNINGS#10",
+      "PEPSICO_2023Q1_EARNINGS#1",
+      "PEPSICO_2023Q1_EARNINGS#1"
+     ]
+    },
+    "vector": {
+     "rank": null,
+     "top": [
+      "PEPSICO_2021_10K#73",
+      "PEPSICO_2022_10K#75",
+      "PEPSICO_2023_8K_dated-2023-05-30#26"
+     ]
+    },
+    "hybrid@0.1": {
+     "rank": null,
+     "top": [
+      "PEPSICO_2021_10K#73",
+      "PEPSICO_2022_10K#75",
+      "PEPSICO_2023_8K_dated-2023-05-30#26"
+     ]
+    }
+   }
+  }
+ ]
+}
