@@ -1,0 +1,10 @@
+{
+ "source": "FinanceBench answer runs of 4, 5 and 6 October 2026: Qwen3-8B with every right page in the context, the same answers judged by the first prompt, the prompt with a 1% tolerance, and numbers compared in code.",
+ "cases": [
+  { "id": "financebench_id_06655", "reference": "93.86", "answer": "93.85", "judge": "wrong", "judgeTolerance": "wrong", "code": "right" },
+  { "id": "financebench_id_04854", "reference": "$3215.00", "answer": "$3,215.4 million", "judge": "wrong", "judgeTolerance": "wrong", "code": "right" },
+  { "id": "financebench_id_04080", "reference": "3.46", "answer": "3.45", "judge": "wrong", "judgeTolerance": "wrong", "code": "right" },
+  { "id": "financebench_id_04672", "reference": "$8.70", "answer": "$8.738 billion", "judge": "wrong", "judgeTolerance": "right", "code": "right" },
+  { "id": "financebench_id_10420", "reference": "-0.02", "answer": "-1.53%", "judge": "wrong", "judgeTolerance": "right", "code": "right" }
+ ]
+}
