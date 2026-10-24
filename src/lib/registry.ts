@@ -12,7 +12,7 @@ export const lessons: Lesson[] = [
   { slug: "chunks", n: 2, titleKey: "lesson.chunks", ready: true },
   { slug: "embeddings", n: 3, titleKey: "lesson.embeddings", ready: true },
   { slug: "search", n: 4, titleKey: "lesson.search", ready: true },
-  { slug: "query", n: 5, titleKey: "lesson.query", ready: false },
+  { slug: "query", n: 5, titleKey: "lesson.query", ready: true },
   { slug: "reranking", n: 6, titleKey: "lesson.reranking", ready: false },
   { slug: "answer", n: 7, titleKey: "lesson.answer", ready: false },
   { slug: "measure", n: 8, titleKey: "lesson.measure", ready: false },

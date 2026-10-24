@@ -1,0 +1,37 @@
+{
+ "history": [
+  {
+   "role": "user",
+   "content": "Did the Soviet orbit made three years earlier map a different region?"
+  },
+  {
+   "role": "assistant",
+   "content": "I have no specific information about the Soviet orbit you mentioned or the regions it mapped."
+  },
+  {
+   "role": "user",
+   "content": "What is an Earth satellite orbit?"
+  },
+  {
+   "role": "assistant",
+   "content": "An Earth satellite orbit refers to the path taken by a satellite as it revolves around the Earth. The catalog of Earth satellite orbits includes various types, such as the High Earth orbit (Molniya orbit), Medium Earth Orbit (MEO), and Low Earth Orbit (LEO), among others."
+  }
+ ],
+ "followUp": "What is the difference?",
+ "human": "What is the difference between an Earth satellite orbit and the other orbits?",
+ "model": "gemini-3.5-flash-lite",
+ "searches": [
+  {
+   "query": "What is the difference between different types of Earth satellite orbits?",
+   "hints": "Look for descriptions comparing orbit types such as High Earth orbit, Molniya orbit, Medium Earth Orbit, and Low Earth Orbit in satellite orbit classifications."
+  }
+ ],
+ "source": "site",
+ "scores": {
+  "typed": 0.0,
+  "allTurns": 0.79,
+  "human": 0.501,
+  "planner": 1.0
+ },
+ "provenance": "MTRAG govt, query d7b4f863baa92fd08c1db2b1a95170dd<::>3, run of 2 October 2026 (eval/runs/mtrag_govt_20261002_233105.jsonl); nDCG@10 per method."
+}
