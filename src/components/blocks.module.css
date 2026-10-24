@@ -33,7 +33,8 @@
 .saved { margin: var(--space-3) 0; background: var(--bg); border-radius: var(--radius); padding: var(--space-3); min-width: 0; }
 .savedTitle { font-weight: 600; margin-bottom: var(--space-1); }
 .savedBody { background: var(--sheet); border-radius: var(--radius); padding: var(--space-2); overflow-x: auto; }
-.savedBody pre { margin: 0; white-space: pre-wrap; font-size: var(--size-small); }
+/* a reader's or a model's output keeps its own lines: long ones scroll inside the panel */
+.savedBody pre { margin: 0; white-space: pre; font-size: var(--size-small); line-height: 1.5; }
 
 /* a report page: cropped to 4:3, the pencil bar over the line that matters */
 .shot { margin: 0; }

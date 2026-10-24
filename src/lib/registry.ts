@@ -8,7 +8,7 @@ export interface Lesson {
 /** The course, in order. A lesson shows in the list as "soon" until it is ready. */
 export const lessons: Lesson[] = [
   { slug: "what-is-rag", n: 0, titleKey: "lesson.what-is-rag", ready: true },
-  { slug: "documents", n: 1, titleKey: "lesson.documents", ready: false },
+  { slug: "documents", n: 1, titleKey: "lesson.documents", ready: true },
   { slug: "chunks", n: 2, titleKey: "lesson.chunks", ready: false },
   { slug: "embeddings", n: 3, titleKey: "lesson.embeddings", ready: true },
   { slug: "search", n: 4, titleKey: "lesson.search", ready: false },

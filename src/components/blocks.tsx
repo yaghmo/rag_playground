@@ -68,12 +68,12 @@ export function Compare({ caption, columns, rows, highlight }: { caption: string
 }
 
 /** A saved output from a real run, with where it came from printed under it. */
-export function Saved({ title, source, children }: { title: string; source: string; children: React.ReactNode }) {
+export function Saved({ title, source, children }: { title: string; source?: string; children: React.ReactNode }) {
   return (
     <figure className={s.saved}>
       <figcaption className={s.savedTitle}>{title}</figcaption>
       <div className={s.savedBody}>{children}</div>
-      <p className={s.caption}>{source}</p>
+      {source && <p className={s.caption}>{source}</p>}
     </figure>
   );
 }
