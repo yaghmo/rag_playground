@@ -3,7 +3,7 @@
   "framework": "nextjs",
   "functions": {
     "api/**/*.py": {
-      "excludeFiles": "{tests/**,src/**,public/**,node_modules/**,dist/**,docs/**,graphify-out/**}"
+      "excludeFiles": "{tests/**,src/**,public/**,node_modules/**,.next/**,dist/**,docs/**,graphify-out/**}"
     }
   }
 }

@@ -1,9 +1,14 @@
 import type { Locale } from "./i18n/t";
 
+const pair = (label: string, note: string): [string, string] => [label, note];
+
 /** Copy for lesson 1. The three texts in documents.saved.json are the readers' real output on one page. */
 const en = {
   description: "How a PDF becomes text, what three readers keep of a balance sheet, and why the table's header matters.",
   idea: "Before anything can be searched, a file has to become text. The reader you choose decides what survives: tables, headings, scanned pages.",
+  flowTitle: "The first step",
+  flowCaption: "Everything after the reader works on its text. What it drops, no later step can bring back.",
+  flow: { file: pair("File", "PDF, Word, slides"), reader: pair("Reader", "file to text"), text: pair("Text", "with or without tables"), passages: pair("Passages", "lesson 2") },
   compareTitle: "Three readers",
   compareCaption: "Measured on 3M's 2018 annual report, 160 pages. Docling's time is the lab's measure on CPU.",
   compare: {
@@ -34,12 +39,15 @@ const en = {
     "The header rule tested: on a page over 8% digits, the lines above the first row of figures (64 tokens at most) lead every chunk cut from that page, inside the 256-token budget. 43,902 chunks became 44,773 (+2.0%).",
     "Planner page hit@10 went from 0.753 to 0.780 with the headers; the answers moved more than the retrieval did. Of the 14 fixed, 8 had the right page in the 5 chunks before and after.",
   ],
-  toc: { compare: "Three readers", page: "One page, read three times", header: "Why the header row matters", finding: "What the header row bought", team: "A question for your team", eng: "For engineers" },
+  toc: { flow: "The first step", compare: "Three readers", page: "One page, read three times", header: "Why the header row matters", finding: "What the header row bought", team: "A question for your team", eng: "For engineers" },
 };
 
 const fr: typeof en = {
   description: "Comment un PDF devient du texte, ce que trois lecteurs gardent d'un bilan, et pourquoi l'en-tête du tableau compte.",
   idea: "Avant de pouvoir chercher quoi que ce soit, un fichier doit devenir du texte. Le lecteur choisi décide de ce qui survit : tableaux, titres, pages scannées.",
+  flowTitle: "La première étape",
+  flowCaption: "Tout ce qui suit le lecteur travaille sur son texte. Ce qu'il perd, aucune étape suivante ne peut le rendre.",
+  flow: { file: pair("Fichier", "PDF, Word, diapos"), reader: pair("Lecteur", "fichier en texte"), text: pair("Texte", "avec ou sans tableaux"), passages: pair("Passages", "leçon 2") },
   compareTitle: "Trois lecteurs",
   compareCaption: "Mesuré sur le rapport annuel 2018 de 3M, 160 pages. Le temps de Docling est la mesure du laboratoire sur CPU.",
   compare: {
@@ -70,7 +78,7 @@ const fr: typeof en = {
     "La règle testée : sur une page à plus de 8 % de chiffres, les lignes au-dessus de la première ligne de chiffres (64 tokens au plus) ouvrent chaque passage découpé dans cette page, à l'intérieur du budget de 256 tokens. 43 902 passages sont devenus 44 773 (+2,0 %).",
     "Le page hit@10 du planificateur est passé de 0,753 à 0,780 avec les en-têtes ; les réponses ont plus bougé que la recherche. Sur les 14 corrigées, 8 avaient la bonne page dans les 5 passages avant comme après.",
   ],
-  toc: { compare: "Trois lecteurs", page: "Une page, lue trois fois", header: "Pourquoi la ligne d'en-tête compte", finding: "Ce qu'a rapporté la ligne d'en-tête", team: "Une question pour votre équipe", eng: "Pour les ingénieurs" },
+  toc: { flow: "La première étape", compare: "Trois lecteurs", page: "Une page, lue trois fois", header: "Pourquoi la ligne d'en-tête compte", finding: "Ce qu'a rapporté la ligne d'en-tête", team: "Une question pour votre équipe", eng: "Pour les ingénieurs" },
 };
 
 export const documents: Record<Locale, typeof en> = { en, fr };

@@ -1,0 +1,19 @@
+.text {
+  display: block; width: 100%; font: inherit; font-size: var(--size-small); line-height: 1.5; color: var(--ink);
+  background: var(--sheet); border: 1px solid var(--step); border-radius: var(--radius); padding: 0.625rem 0.75rem; resize: vertical;
+}
+.text:focus-visible { border-color: var(--acc); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin-top: var(--space-1); }
+.actions p { margin: 0; }
+
+.sides { display: grid; gap: var(--space-3); }
+@media (min-width: 48rem) { .sides { grid-template-columns: 1fr 1fr; } }
+.side { background: var(--sheet); border-radius: var(--radius); padding: var(--space-3); min-width: 0; transition: opacity 200ms; }
+[aria-busy="true"] .side { opacity: 0.55; }
+.big { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1.1; }
+.count { margin: 0.25rem 0 var(--space-2); color: var(--soft); }
+/* passages in alternating tones, so where one ends and the next begins reads at a glance */
+.chunks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.375rem; font-size: var(--size-small); line-height: 1.5; max-height: 18rem; overflow-y: auto; }
+@media (min-width: 48rem) { .chunks { max-height: 32rem; } }
+.chunks li { background: var(--bg); border-radius: var(--radius); padding: var(--space-1) var(--space-2); white-space: pre-line; overflow-wrap: anywhere; }
+.chunks li:nth-child(even) { background: var(--acc-bg); }

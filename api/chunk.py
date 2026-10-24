@@ -1,0 +1,54 @@
+"""POST /api/chunk: cut a pasted text into passages at two sizes, with the lab's own chunker and token count.
+
+No model and no key: the text is cut here and sent back, never stored or logged. A per-visitor daily cap applies
+when the counter store is configured.
+"""
+import os
+import sys
+from http.server import BaseHTTPRequestHandler
+from types import SimpleNamespace
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from _lib.chunking import chunk_sections  # noqa: E402
+from _lib.http import MSG_CLIENT, client_of, read_json, send_json, store_from_env  # noqa: E402
+from _lib.quota import client_allowed, pacific_date  # noqa: E402
+from _lib.wordpiece import count_tokens  # noqa: E402
+
+MAX_CHARS = 20_000
+MIN_TOKENS, MAX_TOKENS = 64, 1024
+DEFAULT_SIZES = [128, 512]
+CLIENT_CAP = 200
+
+
+def handle(body: dict, headers: dict, store, client_cap: int = CLIENT_CAP, today=pacific_date) -> tuple[int, dict]:
+    text = body.get("text")
+    if not isinstance(text, str) or not text.strip():
+        return 400, {"error": "Paste some text to cut."}
+    if len(text) > MAX_CHARS:
+        return 400, {"error": f"Keep it under {MAX_CHARS:,} characters."}
+    sizes = body.get("sizes", DEFAULT_SIZES)
+    if (not isinstance(sizes, list) or len(sizes) != 2
+            or not all(isinstance(n, int) and not isinstance(n, bool) and MIN_TOKENS <= n <= MAX_TOKENS for n in sizes)):
+        return 400, {"error": f"Choose two sizes between {MIN_TOKENS} and {MAX_TOKENS} tokens."}
+
+    if store is not None and not client_allowed(store, client_of(headers), client_cap, today()):
+        return 429, {"error": MSG_CLIENT}
+
+    # bge-small's context is 512 tokens; the lab's budget allows a chunk up to the size asked
+    provider = SimpleNamespace(count_tokens=count_tokens, max_tokens=max(sizes))
+    return 200, {"sizes": [{"tokens": n, "chunks": [c["content"] for c in chunk_sections(text, provider, max_tokens=n)]} for n in sizes]}
+
+
+class handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        body = read_json(self, limit=MAX_CHARS * 4 + 1024)
+        if body is None:
+            status, payload = 400, {"error": "Send JSON like {\"text\": \"...\", \"sizes\": [128, 512]}."}
+        else:
+            try:
+                store = store_from_env()
+            except Exception:  # the counter store is down: cut anyway, it costs no quota
+                store = None
+            status, payload = handle(body, dict(self.headers), store, int(os.environ.get("CHUNK_CLIENT_DAILY_CAP", str(CLIENT_CAP))))
+        send_json(self, status, payload)

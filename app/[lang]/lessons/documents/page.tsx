@@ -3,7 +3,9 @@ import { t, type Locale } from "@/lib/i18n/t";
 import { documents } from "@/lib/documents.content";
 import saved from "@/lib/documents.saved.json";
 import { LessonLayout } from "@/components/LessonLayout";
-import { Compare, Finding, ForEngineers, Shot, TeamQuestion } from "@/components/blocks";
+import { Compare, Diagram, Finding, ForEngineers, Shot, TeamQuestion } from "@/components/blocks";
+import { FlowDiagram } from "@/components/FlowDiagram";
+import { line } from "@/lib/flow";
 import { CountUp } from "@/components/CountUp";
 import { SavedTabs } from "@/components/SavedTabs";
 
@@ -15,11 +17,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 const READERS = ["pypdfium2", "markitdown", "docling"] as const;
+const flow = line(["file", "reader", "text", "passages"]);
 
 export default async function DocumentsLesson({ params }: Params) {
   const { lang } = await params;
   const c = documents[lang];
   const toc = [
+    { id: "flow", label: c.toc.flow },
     { id: "compare", label: c.toc.compare },
     { id: "page", label: c.toc.page },
     { id: "header", label: c.toc.header },
@@ -30,6 +34,11 @@ export default async function DocumentsLesson({ params }: Params) {
 
   return (
     <LessonLayout locale={lang} slug="documents" lead={c.idea} toc={toc}>
+      <h2 id="flow">{c.flowTitle}</h2>
+      <Diagram caption={c.flowCaption}>
+        <FlowDiagram {...flow} labels={c.flow} hot="reader" title={c.flowCaption} />
+      </Diagram>
+
       <h2 id="compare">{c.compareTitle}</h2>
       <Compare caption={c.compareCaption} columns={c.compare.columns} rows={c.compare.rows} highlight={2} />
 
