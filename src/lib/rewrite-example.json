@@ -33,5 +33,5 @@
   "human": 0.501,
   "planner": 1.0
  },
- "provenance": "MTRAG govt, query d7b4f863baa92fd08c1db2b1a95170dd<::>3, run of 2 October 2026 (eval/runs/mtrag_govt_20261002_233105.jsonl); nDCG@10 per method."
+ "provenance": "MTRAG govt, query d7b4f863baa92fd08c1db2b1a95170dd<::>3, run of 2 October 2026; nDCG@10 per method."
 }
