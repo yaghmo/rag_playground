@@ -79,19 +79,19 @@ export function Saved({ title, source, children }: { title: string; source: stri
 }
 
 /**
- * A cropped report page with an optional pencil bar over one line. On a desktop with a mouse it enlarges on
+ * A cropped report page with pencil bars over the lines that matter. On a desktop with a mouse it enlarges on
  * hover or keyboard focus so the small print can be read; `zoomFrom` is the edge it grows away from.
  */
-export function Shot({ src, alt, width, height, caption, mark, zoomFrom = "right" }: {
+export function Shot({ src, alt, width, height, caption, marks = [], zoomFrom = "right" }: {
   src: string; alt: string; width: number; height: number; caption: string;
-  mark?: { top: string; height: string }; zoomFrom?: "left" | "right";
+  marks?: { top: string; height: string }[]; zoomFrom?: "left" | "right";
 }) {
   return (
     <figure className={s.shot}>
       <span className={`${s.crop} ${zoomFrom === "left" ? s.fromLeft : s.fromRight}`} tabIndex={0}>
         <span className={s.inner}>
           <Image src={src} alt={alt} width={width} height={height} sizes="(min-width: 64rem) 40rem, 90vw" />
-          {mark && <span className={s.mark} style={{ top: mark.top, height: mark.height }} />}
+          {marks.map((m) => <span key={m.top} className={s.mark} style={{ top: m.top, height: m.height }} />)}
         </span>
       </span>
       <figcaption className={s.caption}>{caption}</figcaption>

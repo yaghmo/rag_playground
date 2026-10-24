@@ -90,7 +90,7 @@ export default async function EmbeddingsLesson({ params }: Params) {
       <div className={`${s.tryHead} wide`}>
         <p>{c.tryIntro}</p>
         {/* "Total current assets 13,709", as a fraction of the cropped page's height */}
-        <Shot src="/reports/3m-2018-p58.webp" alt={c.tryShotAlt} width={1158} height={1072} caption={c.trySource} mark={{ top: "34.2%", height: "2.2%" }} />
+        <Shot src="/reports/3m-2018-p58.webp" alt={c.tryShotAlt} width={1158} height={1072} caption={c.trySource} marks={[{ top: "34.2%", height: "2.2%" }]} />
       </div>
       <EmbedDemo labels={demoLabels(lang)} locale={lang} />
 

@@ -65,6 +65,9 @@ code, pre, kbd { font-family: var(--mono); font-size: 0.875em; }
 
 .num { font-variant-numeric: tabular-nums lining-nums; }
 
+/* a secondary note beside the text: where a saved example came from */
+.note { color: var(--soft); font-size: var(--size-small); }
+
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap;
@@ -78,3 +81,8 @@ code, pre, kbd { font-family: var(--mono); font-size: 0.875em; }
   .rise { animation: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* text with its picture at the right on a wide screen, stacked on a phone */
+.beside { display: grid; gap: var(--space-3); align-items: start; margin: var(--space-3) 0; }
+.beside > div > p:first-child { margin-top: 0; }
+@media (min-width: 64rem) { .beside { grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--space-4); } }
