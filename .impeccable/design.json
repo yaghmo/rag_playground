@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-24T10:30:00Z",
+  "title": "Design System: RAG, measured",
+  "extensions": {
+    "colorMeta": {
+      "pencil-blue": { "role": "primary", "displayName": "Pencil Blue", "canonical": "#3d5a8a", "tonalRamp": ["#141e2e", "#22324d", "#2c4570", "#3d5a8a", "#5a77a6", "#8099c0", "#b3c3dc", "#e3e9f3"] },
+      "pencil-blue-deep": { "role": "primary", "displayName": "Pencil Blue Deep", "canonical": "#2c4570" },
+      "pencil-wash": { "role": "primary", "displayName": "Pencil Wash", "canonical": "#e3e9f3" },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#f6f4ef", "tonalRamp": ["#22252b", "#3a3d43", "#5d6470", "#8a8f97", "#b9b6ae", "#d8d4ca", "#ebe7de", "#f6f4ef"] },
+      "sheet": { "role": "neutral", "displayName": "Sheet", "canonical": "#ffffff" },
+      "step": { "role": "neutral", "displayName": "Step", "canonical": "#ebe7de" },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#22252b" },
+      "soft": { "role": "neutral", "displayName": "Soft", "canonical": "#5d6470" }
+    },
+    "typographyMeta": {
+      "display-home": { "displayName": "Display, home", "purpose": "The course name on the home page only." },
+      "display": { "displayName": "Display", "purpose": "Lesson titles and home section titles." },
+      "statement": { "displayName": "Statement", "purpose": "The one sentence under a title; three lines at most." },
+      "headline": { "displayName": "Headline", "purpose": "Lesson section headings." },
+      "body": { "displayName": "Body", "purpose": "Running text, 60ch measure." },
+      "small": { "displayName": "Small", "purpose": "Captions, sample sizes, notices." },
+      "code": { "displayName": "Code", "purpose": "Real code blocks only." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Every transition and entrance." },
+      { "name": "rise", "value": "640ms, translateY(24px) and opacity, 70ms stagger", "purpose": "Parts of a section rising in once, from a visible default." },
+      { "name": "hover", "value": "160-180ms", "purpose": "Background and lift on controls." }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "below 48rem" },
+      { "name": "rail", "value": "60rem" },
+      { "name": "two-column", "value": "64rem" },
+      { "name": "toc", "value": "80rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action on a screen.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Start with embeddings</a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.375rem; border-radius: 4px; background: #3d5a8a; color: #fff; font-weight: 700; text-decoration: none; font-family: 'Schibsted Grotesk', system-ui, sans-serif; transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: #2c4570; transform: translateY(-2px); } .ds-btn-primary:active { transform: translateY(0) scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid #3d5a8a; outline-offset: 3px; }"
+    },
+    {
+      "name": "Sentence Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "The live demo's text box.",
+      "html": "<input class=\"ds-input\" value=\"Total current assets of 3M in 2018\" aria-label=\"Your sentence\">",
+      "css": ".ds-input { font: inherit; font-family: 'Schibsted Grotesk', system-ui, sans-serif; color: #22252b; background: #fff; border: 1px solid #ebe7de; border-radius: 4px; padding: 0.625rem 0.75rem; min-width: 16rem; } .ds-input:focus-visible { border-color: #3d5a8a; outline: 2px solid #3d5a8a; outline-offset: 3px; }"
+    },
+    {
+      "name": "Course Rail",
+      "kind": "nav",
+      "refersTo": "rail-item-current",
+      "description": "The lesson list beside every lesson.",
+      "html": "<ul class=\"ds-rail\"><li><a href=\"#\">Chunks</a></li><li class=\"ds-current\"><a href=\"#\">Embeddings</a></li><li class=\"ds-soon\"><span>Search <em>soon</em></span></li></ul>",
+      "css": ".ds-rail { list-style: none; margin: 0; padding: 0; width: 13rem; font-family: 'Schibsted Grotesk', system-ui, sans-serif; } .ds-rail a, .ds-rail span { display: block; padding: 0.375rem 0.75rem; border-radius: 4px; color: #22252b; text-decoration: none; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-rail a:hover { background: #ebe7de; } .ds-current a { background: #e3e9f3; color: #2c4570; font-weight: 600; } .ds-soon span { color: #5d6470; } .ds-rail em { font-style: normal; font-size: 0.875rem; }"
+    },
+    {
+      "name": "Finding",
+      "kind": "card",
+      "refersTo": "finding",
+      "description": "The measured result of a lesson, with its sample.",
+      "html": "<div class=\"ds-finding\"><p class=\"ds-figure\">+7 → +2</p><div><p class=\"ds-text\">A bigger embedder found the right page for 7 more questions in 100.</p><p class=\"ds-sample\">FinanceBench: 150 questions over 84 annual reports.</p></div></div>",
+      "css": ".ds-finding { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem 2.5rem; align-items: center; background: #e3e9f3; border-radius: 4px; padding: 2.5rem; font-family: 'Schibsted Grotesk', system-ui, sans-serif; color: #22252b; } .ds-figure { margin: 0; font-size: 4rem; font-weight: 700; line-height: 0.95; letter-spacing: -0.04em; color: #2c4570; white-space: nowrap; } .ds-text { margin: 0 0 0.5rem; font-size: 1.25rem; line-height: 1.35; } .ds-sample { margin: 0; color: #2c4570; font-size: 0.875rem; }"
+    },
+    {
+      "name": "Lesson Sheet",
+      "kind": "card",
+      "refersTo": "lesson-sheet",
+      "description": "The white page a lesson is set on.",
+      "html": "<article class=\"ds-sheet\"><h1>Embeddings</h1><p>An embedding turns a text into a list of numbers.</p></article>",
+      "css": ".ds-sheet { background: #fff; border-radius: 4px; padding: 2.5rem 2.5rem 4rem; color: #22252b; font-family: 'Schibsted Grotesk', system-ui, sans-serif; line-height: 1.55; } .ds-sheet h1 { margin: 0 0 1.5rem; font-size: 3.5rem; letter-spacing: -0.035em; line-height: 1; } .ds-sheet p { max-width: 60ch; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Annotated Report",
+    "overview": "The site reads like an annual report on a desk, with a careful reader's notes beside it: warm paper, black ink, and one blue pencil that marks only what matters. The real 10-K pages are the pictures. A highlighted line on a balance sheet, a count of right answers out of 150, a diagram of where the numbers go: the evidence carries the lesson and the type stays out of its way.",
+    "keyCharacteristics": [
+      "One typeface (Schibsted Grotesk) for everything except real code.",
+      "One accent, pencil blue, on actions, the current lesson, highlights on report pages and the finding.",
+      "Depth by tone steps (paper, sheet, step), never shadows or rules.",
+      "Real report pages as the imagery; drawn diagrams for what has no picture.",
+      "Motion that rises content in from a visible state and stops."
+    ],
+    "rules": [
+      { "name": "The One Pencil Rule", "body": "Pencil blue marks the action, the current place and the evidence. If a second thing on the screen wants to be blue, it is not important enough.", "section": "colors" },
+      { "name": "The Full Ink Rule", "body": "Running text is in ink at 16px or more. Soft grey is for notes beside the text, never the text.", "section": "colors" },
+      { "name": "The Two-Line Rule", "body": "Every heading fits in two lines at every width, in English and in French. French runs about 20% longer: check it first.", "section": "typography" },
+      { "name": "The Real-Code Rule", "body": "Monospace appears only in real code blocks. Numbers that align use tabular figures (.num), not a mono face.", "section": "typography" },
+      { "name": "The Tone Step Rule", "body": "Two surfaces are told apart by a step in tone, never by a line or a shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use real report pages, run results and saved outputs as the pictures; state sample size and model next to every number.",
+      "Do start every animated element from its visible state in the server HTML; rise 24px with opacity, 70ms stagger, once; respect prefers-reduced-motion.",
+      "Do check every page in French at 390px before calling it done.",
+      "Do keep one primary action per screen."
+    ],
+    "donts": [
+      "Don't add shadows, gradients, glass, hairline dividers or outlined boxes.",
+      "Don't put a small label above a heading, number sections (01 / 02), or use tracked uppercase labels.",
+      "Don't use monospace outside code.",
+      "Don't invent testimonials, users, logos or statistics; every number traces to a run.",
+      "Don't add a second accent colour."
+    ]
+  }
+}
