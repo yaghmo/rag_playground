@@ -33,3 +33,6 @@ next-env.d.ts
 .taste-skill/
 *.tsbuildinfo
 .archify/
+
+.vercel
+.env*
