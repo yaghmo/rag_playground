@@ -41,7 +41,7 @@ export default async function QueryLesson({ params }: Params) {
       </Diagram>
 
       <h2 id="compare">{c.compareTitle}</h2>
-      <Compare caption={c.compareCaption} columns={c.compare.columns} rows={c.compare.rows} highlight={1} />
+      <Compare caption={c.compareCaption} columns={c.compare.columns} rows={c.compare.rows} highlight={0} />
 
       <h2 id="try">{c.tryTitle}</h2>
       <p>{c.tryIntro}</p>

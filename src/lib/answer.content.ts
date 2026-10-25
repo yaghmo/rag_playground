@@ -54,7 +54,7 @@ const fr: typeof en = {
   flowCaption: "La question et les passages entrent dans un seul prompt. La réponse cite chaque passage qu'elle utilise en [1], [2].",
   flow: {
     passages: pair("Passages", "de 1 à 5"), prompt: pair("Prompt", "question et passages"),
-    model: pair("Modèle", "Qwen3-8B, sur un portable"), answer: pair("Réponse", "avec ses citations"),
+    model: pair("Modèle", "Qwen3-8B, en local"), answer: pair("Réponse", "avec ses citations"),
   },
   compareTitle: "Combien de passages, et la réflexion",
   compareCaption: "FinanceBench : 150 questions sur 84 rapports annuels, ordre de la recherche après l'étape de planification. Réponses de Qwen3-8B, vérifiées contre la référence.",

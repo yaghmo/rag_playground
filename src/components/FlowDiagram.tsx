@@ -16,8 +16,27 @@ function Drawing({ layout, labels, edges, hot, title, className }: {
   layout: FlowLayout; labels: Record<string, [string, string]>; edges: FlowEdge[]; hot?: string; title: string; className: string;
 }) {
   const id = `arrow-${layout.view[0]}-${layout.view[1]}`;
+  const ref = useRef<SVGSVGElement>(null);
+
+  // a label wider than its box is squeezed to fit; measured once the font has loaded and each time the drawing
+  // shows (the wide and tall drawings swap with display: none, which measures as zero)
+  useEffect(() => {
+    const svg = ref.current;
+    if (!svg) return;
+    const fit = () => {
+      for (const t of svg.querySelectorAll<SVGTextElement>("text[data-fit]")) {
+        t.removeAttribute("textLength");
+        if (t.getComputedTextLength() > Number(t.dataset.fit)) t.setAttribute("textLength", t.dataset.fit!);
+      }
+    };
+    const watch = new ResizeObserver(fit);
+    watch.observe(svg);
+    document.fonts.ready.then(fit);
+    return () => watch.disconnect();
+  }, []);
+
   return (
-    <svg viewBox={`0 0 ${layout.view[0]} ${layout.view[1]}`} role="img" aria-label={title} className={`${s.svg} ${className}`}>
+    <svg ref={ref} viewBox={`0 0 ${layout.view[0]} ${layout.view[1]}`} role="img" aria-label={title} className={`${s.svg} ${className}`}>
       <defs>
         <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill="var(--soft)" />
@@ -26,8 +45,8 @@ function Drawing({ layout, labels, edges, hot, title, className }: {
       {Object.entries(layout.boxes).map(([k, [x, y, w]]) => (
         <g key={k} className={k === hot ? `${s.node} ${s.hot}` : s.node}>
           <rect x={x} y={y} width={w} height={H} rx="4" />
-          <text x={x + w / 2} y={y + 27}>{labels[k][0]}</text>
-          <text x={x + w / 2} y={y + 46} className={s.note}>{labels[k][1]}</text>
+          <text x={x + w / 2} y={y + 27} data-fit={w - 12} lengthAdjust="spacingAndGlyphs">{labels[k][0]}</text>
+          <text x={x + w / 2} y={y + 46} data-fit={w - 12} lengthAdjust="spacingAndGlyphs" className={s.note}>{labels[k][1]}</text>
         </g>
       ))}
       {layout.paths.map((d, i) => (

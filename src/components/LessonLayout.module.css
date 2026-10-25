@@ -9,7 +9,10 @@
 
 .fold summary { cursor: pointer; font-weight: 600; padding: var(--space-1) 0; }
 .course { list-style: none; margin: 0; padding: 0; }
-.course a, .course span { display: block; padding: 0.375rem 0.75rem; border-radius: var(--radius); color: var(--ink); text-decoration: none; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+.course > li > a, .course > li > span { display: flex; gap: 0.625rem; padding: 0.375rem 0.75rem; border-radius: var(--radius); color: var(--ink); text-decoration: none; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+/* the lesson's number, so "lesson 7" in the text is found without counting */
+.n { flex: none; min-width: 1ch; color: var(--soft); font-variant-numeric: tabular-nums; }
+.current .n { color: var(--acc-ink); }
 .course a:hover { background: var(--step); }
 .current a { background: var(--acc-bg); color: var(--acc-ink); font-weight: 600; }
 .current a:hover { background: var(--acc-bg); }
@@ -32,8 +35,12 @@
 .toc { display: none; }
 .tocTitle { font-weight: 600; margin: 0 0 var(--space-1); }
 .toc ul { list-style: none; margin: 0; padding: 0; }
-.toc a { display: block; padding: 0.25rem 0; color: var(--soft); text-decoration: none; }
+.toc a {
+  display: block; padding: 0.25rem 0; color: var(--soft); text-decoration: none; transform-origin: left center;
+  transition: color 200ms cubic-bezier(0.16, 1, 0.3, 1), transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
 .toc a:hover { color: var(--acc); }
+.toc a[aria-current] { color: var(--acc); transform: scale(1.06); }
 
 @media (max-width: 47.99rem) { .sheet { padding: var(--space-3) var(--space-2) var(--space-4); } }
 @media (min-width: 60rem) {

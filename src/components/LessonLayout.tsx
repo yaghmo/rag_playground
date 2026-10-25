@@ -4,6 +4,7 @@ import { lessons, neighbours } from "@/lib/registry";
 import { LangSwitch } from "./LangSwitch";
 import { RailFold } from "./RailFold";
 import { Reveal } from "./Reveal";
+import { TocSpy } from "./TocSpy";
 import s from "./LessonLayout.module.css";
 
 interface Props {
@@ -34,9 +35,11 @@ export function LessonLayout({ locale, slug, lead, toc, children }: Props) {
                 return (
                   <li key={l.slug} className={current ? s.current : !l.ready ? s.soon : undefined}>
                     {l.ready || current ? (
-                      <Link href={href(l.slug)} aria-current={current ? "page" : undefined}>{t(locale, l.titleKey)}</Link>
+                      <Link href={href(l.slug)} aria-current={current ? "page" : undefined}>
+                        <span className={s.n}>{l.n}</span><span>{t(locale, l.titleKey)}</span>
+                      </Link>
                     ) : (
-                      <span>{t(locale, l.titleKey)} <em>{t(locale, "nav.soon")}</em></span>
+                      <span><span className={s.n}>{l.n}</span><span>{t(locale, l.titleKey)} <em>{t(locale, "nav.soon")}</em></span></span>
                     )}
                   </li>
                 );
@@ -64,7 +67,7 @@ export function LessonLayout({ locale, slug, lead, toc, children }: Props) {
 
         <aside className={s.toc} aria-label={t(locale, "nav.onThisPage")}>
           <p className={s.tocTitle}>{t(locale, "nav.onThisPage")}</p>
-          <ul>{toc.map((i) => <li key={i.id}><a href={`#${i.id}`}>{i.label}</a></li>)}</ul>
+          <TocSpy items={toc} />
         </aside>
       </div>
     </>

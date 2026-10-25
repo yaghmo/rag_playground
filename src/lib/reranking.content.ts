@@ -56,7 +56,7 @@ const fr: typeof en = {
   flowTitle: "Entre la recherche et le modèle",
   flowCaption: "La recherche renvoie 20 candidats par recherche. Quelque chose les réordonne, et seuls les premiers sont envoyés.",
   flow: {
-    candidates: pair("Candidats", "20 par recherche"), order: pair("Réordonner", "une règle ou un reranker"),
+    candidates: pair("Candidats", "20 par recherche"), order: pair("Réordonner", "règle ou reranker"),
     first: pair("Premiers passages", "3 ou 5 envoyés"), answer: pair("Réponse", "leçon 7"),
   },
   compareTitle: "Cinq ordres",

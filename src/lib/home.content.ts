@@ -48,7 +48,7 @@ const SCORES = [57, 82, 85, 114];
 
 export const home: Record<Locale, HomeContent> = {
   en: {
-    start: "Start with embeddings",
+    start: "Start the course",
     seeQuestion: "Follow one question",
     proof: "Built on 150 questions asked of 84 annual reports, with every answer checked.",
     coversCaption: "Five of the 84 reports: the 10-K filings of 3M, Amazon, Netflix, Microsoft and JPMorgan.",
@@ -105,7 +105,7 @@ export const home: Record<Locale, HomeContent> = {
     credit: "Report pages: Form 10-K filings with the US Securities and Exchange Commission, as collected in FinanceBench.",
   },
   fr: {
-    start: "Commencer par les embeddings",
+    start: "Commencer le cours",
     seeQuestion: "Suivre une question",
     proof: "Construit sur 150 questions posées à 84 rapports annuels, chaque réponse vérifiée.",
     coversCaption: "Cinq des 84 rapports : les 10-K de 3M, Amazon, Netflix, Microsoft et JPMorgan.",
