@@ -29,6 +29,16 @@
 .compare tbody tr:nth-child(odd) { background: var(--sheet); }
 .compare tbody th { font-weight: 600; }
 .compare .hl, .compare tbody tr.hl { background: var(--acc-bg); }
+/* on a phone a wide table would be cut at the edge: two columns fit as they are, more stack row by row, each
+   cell under its column's name */
+@media (max-width: 40rem) {
+  .compare table { min-width: 0; }
+  .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stack, .stack tbody, .stack tr, .stack th, .stack td { display: block; }
+  .stack tr { padding: 0.5rem 0; }
+  .stack th, .stack td { padding: 0.25rem 1rem; }
+  .stack td::before { content: attr(data-label); display: block; color: var(--soft); font-size: var(--size-small); }
+}
 
 .saved { margin: var(--space-3) 0; background: var(--bg); border-radius: var(--radius); padding: var(--space-3); min-width: 0; }
 .savedTitle { font-weight: 600; margin-bottom: var(--space-1); }

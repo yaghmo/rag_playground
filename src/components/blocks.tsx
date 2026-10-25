@@ -51,12 +51,12 @@ export function Compare({ caption, columns, rows, highlight }: { caption: string
   return (
     <figure className={`${s.compare} wide`}>
       <div className={s.scroll}>
-        <table>
+        <table className={columns.length > 2 ? s.stack : undefined}>
           <thead><tr>{columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={r[0]} className={i === highlight ? s.hl : undefined}>
-                {r.map((cell, j) => (j === 0 ? <th key={j} scope="row">{cell}</th> : <td key={j}>{cell}</td>))}
+                {r.map((cell, j) => (j === 0 ? <th key={j} scope="row">{cell}</th> : <td key={j} data-label={columns[j]}>{cell}</td>))}
               </tr>
             ))}
           </tbody>
