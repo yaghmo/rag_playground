@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT, answers, compare, found, foundFor, keyOf, latest, loadGrid, loadQuestion, unusedSwitches } from "./grid";
+import { DEFAULT, answers, checkGrid, compare, found, foundFor, keyOf, latest, loadQuestion, unusedSwitches } from "./grid";
 import type { Grid, Setting } from "./types";
 
 const HYBRID = "256|on|small|on|hybrid|type+rerank";
@@ -110,16 +110,21 @@ describe("latest", () => {
 });
 
 describe("loading", () => {
-  it("fetches the grid once", async () => {
-    const f = fakeFetch({ "/explorer/grid.json": grid });
-    await loadGrid(f);
-    await loadGrid(f);
-    expect((f as unknown as { calls: string[] }).calls).toEqual(["/explorer/grid.json"]);
+  it("accepts a grid whose rows all have one digit per question", () => {
+    expect(checkGrid(grid)).toBe(grid);
   });
 
-  it("refuses files that do not match", async () => {
-    const f = fakeFetch({ "/explorer/grid.json": { ...grid, ranks: ["130", "0020", "5000"] } });
-    await expect(loadGrid(f)).rejects.toThrow("explorer files do not match");
+  it("refuses files that do not match", () => {
+    expect(() => checkGrid({ ...grid, ranks: ["130", "0020", "5000"] })).toThrow("explorer files do not match");
+    expect(() => checkGrid({ ...grid, answers: [{ ...grid.answers[0], right: "11" }] })).toThrow("explorer files do not match");
+  });
+
+  it("fetches a question file once", async () => {
+    const q = { id: "q1", question: "?", reference: "$1", evidence: [], passages: {}, snippets: {}, answers: [] };
+    const f = fakeFetch({ "/explorer/q/q1.json": q });
+    await loadQuestion("q1", f);
+    await loadQuestion("q1", f);
+    expect((f as unknown as { calls: string[] }).calls).toEqual(["/explorer/q/q1.json"]);
   });
 
   it("loads one question's file by id", async () => {

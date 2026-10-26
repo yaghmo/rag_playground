@@ -37,6 +37,7 @@ export interface QuestionFile {
   evidence: string[];
   /** Per key, the 5 passages sent, as "DOC#page#chunk". */
   passages: Record<string, string[]>;
+  /** Keyed "size|name::DOC#page#chunk": the cut decides the text, the embedder does not. */
   snippets: Record<string, string>;
   answers: { setting: AnswerRun["setting"]; run: string; answer: string; right: boolean }[];
 }

@@ -11,6 +11,11 @@ describe("registry", () => {
     ]);
   });
 
+  it("has every lesson out, the playground last", () => {
+    expect(lessons.every((l) => l.ready)).toBe(true);
+    expect(neighbours("playground")).toEqual({ prev: lessons[8] });
+  });
+
   it("has no neighbours when only one lesson is ready", () => {
     expect(neighbours("embeddings", ready(["embeddings"]))).toEqual({});
   });

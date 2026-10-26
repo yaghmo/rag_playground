@@ -105,13 +105,13 @@ function load<T>(path: string, fetchFn: typeof fetch, check: (x: T) => void): Pr
   return mine.get(path) as Promise<T>;
 }
 
-export function loadGrid(fetchFn: typeof fetch): Promise<Grid> {
-  return load<Grid>("/explorer/grid.json", fetchFn, (g) => {
-    const n = g.questions.length;
-    if (g.ranks.length !== g.keys.length || g.ranks.some((r) => r.length !== n) || g.answers.some((a) => a.right.length !== n)) {
-      throw new Error("explorer files do not match");
-    }
-  });
+/** The grid as it is, or an error when its rows do not line up (the page reads it at build, so a bad export fails the build). */
+export function checkGrid(g: Grid): Grid {
+  const n = g.questions.length;
+  if (g.ranks.length !== g.keys.length || g.ranks.some((r) => r.length !== n) || g.answers.some((a) => a.right.length !== n)) {
+    throw new Error("explorer files do not match");
+  }
+  return g;
 }
 
 export function loadQuestion(id: string, fetchFn: typeof fetch): Promise<QuestionFile> {

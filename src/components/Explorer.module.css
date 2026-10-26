@@ -1,0 +1,111 @@
+/* Lesson 9: the stages on the left, what they found on the right (sticky), one question below. One column on phones,
+   with the two figures held at the top while the switches scroll. */
+.explorer { display: grid; gap: var(--space-3); margin: var(--space-4) 0; }
+.top { display: grid; gap: var(--space-3); grid-template-areas: "summary" "stages" "results"; }
+
+.summary {
+  grid-area: summary; position: sticky; top: 0; z-index: 3; background: var(--sheet);
+  display: flex; flex-wrap: wrap; gap: 0.25rem var(--space-2); padding: var(--space-1) 0; font-size: var(--size-small);
+}
+.summary b { font-size: 1rem; color: var(--acc-ink); }
+
+/* side by side from 56rem: the sticky figures stay inside .top, so they never ride over the question below */
+@media (min-width: 56rem) {
+  .top { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "stages results"; align-items: start; }
+  .summary { display: none; }
+  .results { position: sticky; top: var(--space-2); }
+  /* the results column is narrow here: "105 of 150" must hold on one line */
+  .results .figure .value { font-size: 3.75rem; }
+}
+
+/* the stages: tone steps on the sheet, each holding its switches */
+.stages { grid-area: stages; list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.stage { position: relative; overflow: hidden; background: var(--bg); border-radius: var(--radius); padding: 0.75rem 1rem 0.875rem; }
+.stage > :not(.flash) { position: relative; }
+.stageHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.75rem; }
+.stageName { font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+.stageNote { margin: 0; color: var(--soft); font-size: var(--size-small); max-width: 52ch; }
+
+/* a changed switch replays its stage and the ones after it: a wash that comes and goes, top to bottom */
+.flash { position: absolute; inset: 0; background: var(--acc-bg); opacity: 0; pointer-events: none; animation: flash 560ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes flash { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+
+.switch { border: 0; margin: 0.625rem 0 0; padding: 0; min-width: 0; }
+.legend { padding: 0; margin-bottom: 0.25rem; font-size: var(--size-small); font-weight: 600; }
+.options { display: flex; flex-wrap: wrap; gap: 4px; }
+.option { position: relative; display: inline-flex; }
+.option input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.option span {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.875rem; border-radius: var(--radius);
+  background: var(--sheet); font-size: 1rem; transition: background-color 150ms, transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.option:hover span { background: var(--step); }
+.option input:active + span { transform: scale(0.97); }
+.option input:checked + span { background: var(--acc-bg); color: var(--acc-ink); font-weight: 600; }
+.option input:focus-visible + span { outline: 2px solid var(--acc); outline-offset: 2px; }
+.unused { margin: 0.5rem 0 0; color: var(--soft); font-size: var(--size-small); max-width: 52ch; }
+
+/* what this setting found */
+.results { grid-area: results; }
+.figures { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.figure p { margin: 0; }
+.figure .figureLabel { font-weight: 600; line-height: 1.35; margin-bottom: 0.375rem; }
+.figure .value { font-size: clamp(3rem, 2rem + 3vw, 4.5rem); font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--acc-ink); margin-bottom: 0.375rem; }
+.of { white-space: nowrap; font-size: 1rem; font-weight: 400; letter-spacing: 0; color: var(--soft); }
+.unmeasured { font-size: 1.5rem; color: var(--soft); }
+.delta { color: var(--soft); font-size: var(--size-small); line-height: 1.4; }
+.link { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--acc); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.link:hover { color: var(--acc-ink); }
+
+/* the 150 questions: a base disc in the step tone, the pencil fill when the page was sent, an ink core when the answer was right */
+.dots { display: grid; grid-template-columns: repeat(10, minmax(24px, 1fr)); max-width: 22rem; margin: var(--space-3) 0 var(--space-1); }
+.dot { position: relative; aspect-ratio: 1; border: 0; border-radius: 50%; padding: 0; background: none; cursor: pointer; }
+.dot::before, .fill, .core { content: ""; position: absolute; border-radius: 50%; }
+.dot::before { inset: 4px; background: var(--step); transition: transform 150ms; }
+.fill { inset: 4px; background: var(--acc); opacity: 0; transform: scale(0.3); }
+.core { inset: 36%; background: var(--ink); opacity: 0; transform: scale(0.3); }
+.fill, .core { transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms; transition-delay: calc(var(--i) * 2ms); }
+.dot[data-found] .fill, .dot[data-right] .core { opacity: 1; transform: none; }
+.dot:hover::before { transform: scale(1.15); }
+.dot[aria-checked="true"] { outline: 2px solid var(--ink); outline-offset: -1px; }
+.dot:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.caption { margin: 0; color: var(--soft); font-size: var(--size-small); max-width: 46ch; }
+
+/* one question */
+.question { background: var(--bg); border-radius: var(--radius); padding: var(--space-3); min-width: 0; }
+.questionHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-2); }
+.questionHead h3 { font-size: 1.25rem; }
+/* the buttons wrap under each other on a phone; each label stays on one line */
+.nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); font-size: var(--size-small); white-space: nowrap; }
+.nav button {
+  min-height: 44px; padding: 0 1rem; border: 0; border-radius: var(--radius); background: var(--sheet); color: var(--ink);
+  font: inherit; font-weight: 600; cursor: pointer; transition: background-color 150ms, transform 150ms;
+}
+.nav button:hover:not(:disabled) { background: var(--step); }
+.nav button:active:not(:disabled) { transform: scale(0.98); }
+.nav button:disabled { opacity: 0.6; cursor: default; }
+.asked { margin: var(--space-2) 0; font-size: 1rem; font-weight: 600; line-height: 1.4; max-width: 60ch; }
+.facts { display: grid; gap: var(--space-1) var(--space-3); margin: 0; }
+@media (min-width: 40rem) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.facts dt { color: var(--soft); font-size: var(--size-small); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.yes { color: var(--acc-ink); font-weight: 600; }
+.subhead { margin: var(--space-3) 0 var(--space-1); font-size: 1rem; }
+.passages { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.passages li { background: var(--sheet); border-radius: var(--radius); padding: 0.75rem 1rem; }
+.passages li.evidence { background: var(--acc-bg); }
+.source { margin: 0; font-size: var(--size-small); font-weight: 600; }
+.evidence .source { color: var(--acc-ink); }
+.snippet { margin: 0.25rem 0 0; font-size: 1rem; overflow-wrap: anywhere; max-width: 60ch; }
+.answer { background: var(--sheet); border-radius: var(--radius); padding: 0.75rem 1rem; }
+.answer p { margin: 0; overflow-wrap: anywhere; max-width: 60ch; }
+.answer p + p { margin-top: 0.375rem; }
+.right { color: var(--acc-ink); font-weight: 600; }
+.wrong { font-weight: 600; }
+.noSaved { margin: 0; color: var(--soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .flash { display: none; }
+  .fill, .core { transition: opacity 120ms; transition-delay: 0ms; transform: none; }
+  .option span, .nav button, .dot::before { transition: none; }
+}
