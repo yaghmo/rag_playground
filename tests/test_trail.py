@@ -36,19 +36,18 @@ def test_entry_browsers_and_devices():
     assert trail.entry(hdrs("Mozilla/5.0 (iPad; CPU OS 17_0) Safari/604.1"), "chunk", 200, None, 0, NOW)["device"] == "tablet"
 
 
-def test_no_secret():
-    import os
-    os.environ.pop("CLIENT_HASH_SECRET")
+def test_no_secret(monkeypatch):
+    monkeypatch.delenv("CLIENT_HASH_SECRET")
     assert trail.entry(hdrs(), "chunk", 200, None, 0, NOW)["client"] == "no-secret"
 
 
-def test_record_keeps_one_entry_and_ttl_on_first_push_only():
+def test_record_keeps_entries_and_sets_the_ttl_on_every_push():
     s = FakeStore()
     trail.record(s, hdrs(WIN_CHROME), "chunk", 200, None, 5, NOW)
     assert s.ttl == {"trail:2026-10-27": 30 * 86400}
     s.ttl.clear()
     trail.record(s, hdrs(WIN_CHROME), "chunk", 200, None, 5, NOW)
-    assert s.ttl == {}
+    assert s.ttl == {"trail:2026-10-27": 30 * 86400}
     stored = s.lrange("trail:2026-10-27", 0, -1)
     assert len(stored) == 2 and set(json.loads(stored[0])) == KEYS
 
@@ -87,3 +86,28 @@ def test_rewrite_handle_then_record_stores_no_follow_up():
     stored = pool.store.lrange("trail:2026-10-27", 0, -1)
     assert json.loads(stored[0])["key"] == "site" and json.loads(stored[0])["fn"] == "rewrite"
     assert follow_up not in json.dumps(pool.store.__dict__)
+
+
+def test_ttl_is_set_on_the_next_push_when_the_first_expire_failed():
+    class FlakyExpire(FakeStore):
+        failed = False
+
+        def expire(self, key, seconds):
+            if not self.failed:
+                self.failed = True
+                raise RuntimeError("transient")
+            super().expire(key, seconds)
+
+    s = FlakyExpire()
+    trail.record(s, hdrs(), "chunk", 200, None, 1, NOW)
+    assert s.ttl == {} and len(s.lrange("trail:2026-10-27", 0, -1)) == 1
+    trail.record(s, hdrs(), "chunk", 200, None, 1, NOW)
+    assert s.ttl == {"trail:2026-10-27": 30 * 86400}
+
+
+@pytest.mark.parametrize("value, days", [("abc", 30), ("0", 30), ("-3", 30), ("", 30), ("7", 7)])
+def test_trail_days_setting(monkeypatch, value, days):
+    monkeypatch.setenv("TRAIL_DAYS", value)
+    s = FakeStore()
+    trail.record(s, hdrs(), "chunk", 200, None, 1, NOW)
+    assert s.ttl == {"trail:2026-10-27": days * 86400}

@@ -16,7 +16,12 @@ TRAIL_DAYS = 30
 
 
 def _ttl_days() -> int:
-    return int(os.environ.get("TRAIL_DAYS") or TRAIL_DAYS)
+    """TRAIL_DAYS, or 30 when it is missing, not a whole number or not positive."""
+    try:
+        days = int(os.environ.get("TRAIL_DAYS") or TRAIL_DAYS)
+    except ValueError:
+        return TRAIL_DAYS
+    return days if days > 0 else TRAIL_DAYS
 
 
 def _browser(ua: str) -> str:
@@ -48,8 +53,8 @@ def record(store, headers: dict, function: str, status: int, source: str | None,
         return
     try:
         day = f"trail:{pacific_date(now)}"
-        if store.rpush(day, json.dumps(entry(headers, function, status, source, chars, now))) == 1:
-            store.expire(day, _ttl_days() * 86400)
+        store.rpush(day, json.dumps(entry(headers, function, status, source, chars, now)))
+        store.expire(day, _ttl_days() * 86400)  # every push: a failed first expire is repaired by the next entry
     except Exception as e:  # never the message: it could carry text
         logger.error("trail write failed: %s", type(e).__name__)
 
