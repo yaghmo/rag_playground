@@ -1,0 +1,145 @@
+/**
+ * Reading a visitor's PDF in their browser: pdf.js for the text layer, and on request
+ * Granite-Docling (in granite.worker.ts, WebGPU) for a second reading from page images.
+ * The file never leaves the computer. Nothing loads until one of the readers is called.
+ */
+import { doctagsToMarkdown } from "./doctags";
+
+export const PAGE_BREAK = "<!-- page-break -->"; // what /api/chunk (pages mode) splits pages on
+export const MAX_PAGES = 5;
+
+export const joinPages = (pages: string[]): string => pages.join(`\n\n${PAGE_BREAK}\n\n`);
+
+// pdf.js is loaded at runtime from a pinned jsDelivr URL (not bundled, not installed);
+// a cross-origin workerSrc is wrapped in a blob import by pdf.js itself.
+const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs";
+const PDFJS_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.worker.min.mjs";
+
+type TextItem = { str?: string; hasEOL?: boolean };
+interface PdfPage {
+  getTextContent(): Promise<{ items: TextItem[] }>;
+  getViewport(o: { scale: number }): { width: number; height: number };
+  render(o: { canvasContext: CanvasRenderingContext2D; viewport: unknown }): { promise: Promise<void> };
+  cleanup(): void;
+}
+interface PdfDoc {
+  numPages: number;
+  getPage(n: number): Promise<PdfPage>;
+  destroy(): Promise<void>;
+}
+
+/** Opens the file, refusing it before any page is read: "locked", "pages" or "failed". */
+async function openPdf(file: File): Promise<PdfDoc> {
+  let doc: PdfDoc;
+  try {
+    const pdfjs = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ PDFJS);
+    pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+    doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  } catch (e) {
+    throw new Error((e as Error)?.name === "PasswordException" ? "locked" : "failed");
+  }
+  if (doc.numPages > MAX_PAGES) {
+    await doc.destroy().catch(() => {});
+    throw new Error("pages");
+  }
+  return doc;
+}
+
+export async function readPdf(file: File): Promise<{ pages: number; text: string }> {
+  const doc = await openPdf(file);
+  try {
+    const pages: string[] = [];
+    for (let n = 1; n <= doc.numPages; n++) {
+      const page = await doc.getPage(n);
+      const { items } = await page.getTextContent();
+      pages.push(items.map((i) => (i.str ?? "") + (i.hasEOL ? "\n" : "")).join("").trim());
+      page.cleanup();
+    }
+    // a scan has no text layer: say so with an empty text rather than empty pages
+    return { pages: doc.numPages, text: pages.some(Boolean) ? joinPages(pages) : "" };
+  } finally {
+    await doc.destroy().catch(() => {});
+  }
+}
+
+type GpuNavigator = { gpu?: { requestAdapter(): Promise<{ features: { has(f: string): boolean } } | null> } };
+
+/** WebGPU with fp16 shaders: the q4f16 parts of Granite-Docling need both. */
+export async function hasWebGPU(): Promise<boolean> {
+  try {
+    const adapter = await (navigator as unknown as GpuNavigator).gpu?.requestAdapter();
+    return !!adapter && adapter.features.has("shader-f16");
+  } catch {
+    return false;
+  }
+}
+
+type Reply = { id: number; type: "done"; doctags: string } | { id: number; type: "error" };
+
+let worker: Worker | null = null;
+let nextId = 0;
+const pending = new Map<number, { resolve: (s: string) => void; reject: (e: Error) => void }>();
+
+function failAll() {
+  for (const p of pending.values()) p.reject(new Error("failed"));
+  pending.clear();
+  worker?.terminate();
+  worker = null; // the next reading starts a fresh worker
+}
+
+function granite(image: ImageData): Promise<string> {
+  if (!worker) {
+    // created on the visitor's first Granite reading; kept so the model stays loaded
+    worker = new Worker(new URL("./granite.worker.ts", import.meta.url), { type: "module" });
+    worker.onmessage = (e: MessageEvent<Reply>) => {
+      const p = pending.get(e.data.id);
+      if (!p) return;
+      pending.delete(e.data.id);
+      if (e.data.type === "done") p.resolve(e.data.doctags);
+      else p.reject(new Error("failed"));
+    };
+    worker.onerror = failAll;
+    worker.onmessageerror = failAll;
+  }
+  const id = nextId++;
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    worker!.postMessage({ id, width: image.width, height: image.height, data: image.data.buffer }, [image.data.buffer]);
+  });
+}
+
+const LONGEST_EDGE = 2048; // the processor's size.longest_edge: rendering larger is wasted
+
+async function pageImage(page: PdfPage): Promise<ImageData> {
+  const base = page.getViewport({ scale: 1 });
+  const viewport = page.getViewport({ scale: LONGEST_EDGE / Math.max(base.width, base.height) });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.floor(viewport.width);
+  canvas.height = Math.floor(viewport.height);
+  const ctx = canvas.getContext("2d")!;
+  await page.render({ canvasContext: ctx, viewport }).promise;
+  return ctx.getImageData(0, 0, canvas.width, canvas.height);
+}
+
+export async function readWithGranite(file: File, onPage: (n: number, of: number) => void): Promise<string> {
+  if (!(await hasWebGPU())) throw new Error("webgpu");
+  const doc = await openPdf(file);
+  try {
+    const pages: string[] = [];
+    for (let n = 1; n <= doc.numPages; n++) {
+      onPage(n, doc.numPages);
+      let image: ImageData;
+      try {
+        const page = await doc.getPage(n);
+        image = await pageImage(page);
+        page.cleanup();
+      } catch {
+        throw new Error("failed");
+      }
+      pages.push(doctagsToMarkdown(await granite(image)));
+    }
+    return joinPages(pages);
+  } finally {
+    await doc.destroy().catch(() => {});
+  }
+}
