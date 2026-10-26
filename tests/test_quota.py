@@ -52,3 +52,12 @@ def test_pacific_date_lags_utc():
 def test_counters_end_one_hour_after_the_next_pacific_midnight():
     assert seconds_to_reset(datetime(2026, 10, 27, 6, 59, tzinfo=timezone.utc)) == 60 + 3600  # 23:59 PDT
     assert seconds_to_reset(datetime(2026, 10, 27, 7, 0, tzinfo=timezone.utc)) == 86400 + 3600  # 00:00 PDT
+
+
+def test_visitor_counters_are_kept_per_function():
+    from _lib.quota import client_allowed
+    store = FakeStore()
+    day = date(2026, 10, 24)
+    assert client_allowed(store, "chunk", "abc", 1, day) and not client_allowed(store, "chunk", "abc", 1, day)
+    assert client_allowed(store, "gen-answer", "abc", 1, day)
+    assert set(store.data) == {"client:chunk:abc:2026-10-24", "client:gen-answer:abc:2026-10-24"}

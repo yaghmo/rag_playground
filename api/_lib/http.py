@@ -59,7 +59,7 @@ def take_key(headers: dict, pool: KeyPool | None, client_cap: int) -> tuple[str,
     try:
         if pool.until is not None and pool.today() > pool.until:
             raise WindowClosed
-        if not client_allowed(pool.store, client_id(headers), client_cap, pool.today()):
+        if not client_allowed(pool.store, pool.name, client_id(headers), client_cap, pool.today()):
             raise Refused(429, {"error": MSG_CLIENT})
         index, key = pool.take()
     except CapReached:

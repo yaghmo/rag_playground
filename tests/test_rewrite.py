@@ -20,7 +20,7 @@ GOOD = json.dumps({"searches": [{"query": "3M total current assets 2017", "docum
 
 
 def pool(cap=10):
-    return KeyPool(FakeStore(), [SITE_KEY], cap, None, today=lambda: DAY, name="gen")
+    return KeyPool(FakeStore(), [SITE_KEY], cap, None, today=lambda: DAY, name="gen-rewrite")
 
 
 def model(reply=GOOD, seen=None):
@@ -95,4 +95,4 @@ def test_no_pool_and_no_key_is_unavailable():
 def test_generation_counts_on_its_own_counters():
     p = pool()
     run({"history": [], "followUp": "What is a quick ratio?"}, p=p)
-    assert f"gen:0:{DAY}" in p.store.data and f"quota:0:{DAY}" not in p.store.data
+    assert f"gen-rewrite:0:{DAY}" in p.store.data and f"quota:0:{DAY}" not in p.store.data

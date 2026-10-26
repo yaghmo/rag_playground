@@ -38,5 +38,8 @@ def answer(api_key: str, prompt: str, model: str) -> str:
         raise ValueError("no API key")
     client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=GEN_TIMEOUT_MS))
     result = client.models.generate_content(
-        model=model, contents=prompt, config=types.GenerateContentConfig(temperature=0, max_output_tokens=1024))
+        model=model, contents=prompt, config=types.GenerateContentConfig(
+            temperature=0, max_output_tokens=1024,
+            # thinking tokens count against max_output_tokens; thinking_budget must not be set beside thinking_level
+            thinking_config=types.ThinkingConfig(thinking_level="minimal")))
     return result.text or ""

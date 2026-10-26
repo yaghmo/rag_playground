@@ -45,7 +45,7 @@ def handle(body: dict, headers: dict, store, client_cap: int = CLIENT_CAP, today
 
     if store is not None:
         try:
-            if not client_allowed(store, client_id(headers), client_cap, today()):
+            if not client_allowed(store, "chunk", client_id(headers), client_cap, today()):
                 return 429, {"error": MSG_CLIENT}
         except MissingSecret:  # no way to hash the address: cut without a cap, it costs no quota
             logger.error("CLIENT_HASH_SECRET is not set")

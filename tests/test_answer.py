@@ -16,7 +16,7 @@ BODY = {"question": "What were 3M's total current assets?", "passages": PASSAGES
 
 
 def pool(cap=10, store=None):
-    return KeyPool(store or FakeStore(), [SITE_KEY], cap, None, today=lambda: DAY, name="gen")
+    return KeyPool(store or FakeStore(), [SITE_KEY], cap, None, today=lambda: DAY, name="gen-answer")
 
 
 def model(reply="It was $13,709 million [1].", seen=None):
@@ -89,3 +89,34 @@ def test_build_prompt_numbers_passages_with_their_pages():
     assert prompt.startswith(answer.RAG_INSTRUCTIONS + "\n\nContext:\n")
     assert "[1] (page 41)\nTotal current assets were $13,709 million.\n\n[2]\nNo page here." in prompt
     assert "Question: Why?" in prompt and "[1], [2]" in prompt
+
+
+@pytest.mark.parametrize("reply", ["", "  \n "])
+def test_an_empty_reply_is_a_failure_not_an_empty_answer(reply):
+    status, payload = run(fn=model(reply=reply))
+    assert status == 502 and payload == {"error": MSG_FAILED}
+
+
+def test_answer_traffic_leaves_the_rewrite_counters_alone():
+    import rewrite
+    store = FakeStore()
+    headers = {"x-forwarded-for": "1.2.3.4"}
+    answer_pool = KeyPool(store, [SITE_KEY], 3, None, today=lambda: DAY, name="gen-answer")
+    rewrite_pool = KeyPool(store, [SITE_KEY], 3, None, today=lambda: DAY, name="gen-rewrite")
+    assert [answer.handle(BODY, headers, answer_pool, model(), client_cap=100)[0] for _ in range(4)] == [200, 200, 200, 429]
+    assert not any(k.startswith("gen-rewrite") for k in store.data)
+    reply = '{"searches": [{"query": "q", "documents": [], "hints": "h"}]}'
+    status, _ = rewrite.handle({"history": [], "followUp": "q"}, headers, rewrite_pool, lambda key, prompt: reply, client_cap=100)
+    assert status == 200
+
+
+def test_a_visitor_at_the_answer_cap_can_still_rewrite():
+    import rewrite
+    store = FakeStore()
+    headers = {"x-forwarded-for": "1.2.3.4"}
+    answer_pool = KeyPool(store, [SITE_KEY], 100, None, today=lambda: DAY, name="gen-answer")
+    rewrite_pool = KeyPool(store, [SITE_KEY], 100, None, today=lambda: DAY, name="gen-rewrite")
+    assert [answer.handle(BODY, headers, answer_pool, model(), client_cap=20)[0] for _ in range(21)][-1] == 429
+    reply = '{"searches": [{"query": "q", "documents": [], "hints": "h"}]}'
+    status, _ = rewrite.handle({"history": [], "followUp": "q"}, headers, rewrite_pool, lambda key, prompt: reply, client_cap=20)
+    assert status == 200

@@ -1,7 +1,7 @@
 """POST /api/rewrite: a conversation and its follow-up, turned by Gemini into standalone searches.
 
 The prompt and the parser are the lab's planner (api/_lib/planner.py), with the model of the measured run. The
-site's keys count on their own daily counters ("gen"), apart from the embedding demo's; a visitor may send their
+site's keys count on their own daily counters ("gen-rewrite"), apart from the embedding demo's and the answer's; a visitor may send their
 own key in X-Gemini-Key. Neither the key nor the conversation is ever logged.
 """
 import logging
@@ -23,7 +23,7 @@ MODEL = "gemini-3.5-flash-lite"
 MAX_TURNS = 6
 MAX_CHARS = 2000  # the whole conversation, follow-up included
 CLIENT_CAP = 20
-CAP_PER_KEY = 80  # under the model's free daily requests; set REWRITE_DAILY_CAP_PER_KEY from AI Studio's quota page
+CAP_PER_KEY = 80  # with ANSWER_DAILY_CAP_PER_KEY, under the model's free daily requests; set from AI Studio's quota page
 
 
 def _conversation(body: dict) -> tuple[list[dict], str] | None:
@@ -69,7 +69,7 @@ class handler(BaseHTTPRequestHandler):
         from _lib.gemini import complete
 
         body = read_json(self)
-        pool = pool_from_env("gen", "REWRITE_DAILY_CAP_PER_KEY", CAP_PER_KEY)
+        pool = pool_from_env("gen-rewrite", "REWRITE_DAILY_CAP_PER_KEY", CAP_PER_KEY)
         if body is None:
             status, payload = 400, {"error": "Send JSON like {\"history\": [...], \"followUp\": \"...\"}."}
         else:

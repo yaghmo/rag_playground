@@ -1,8 +1,8 @@
 """POST /api/answer: Gemini answers a question from the passages the visitor's browser sends, citing them as [n].
 
-The instructions are the lab's (app/retrieval.py). The site's keys count on the shared generation counters ("gen",
-the same as /api/rewrite: the free quota is per model per project, and both use this model); a visitor may send
-their own key in X-Gemini-Key. Neither the key nor the passages are ever logged. The question and the passages
+The instructions are the lab's (app/retrieval.py). The site's keys count on their own daily counters ("gen-answer"),
+apart from /api/rewrite's: the two caps together must stay under the model's free requests per day (one quota per
+model per project, both use this model); a visitor may send their own key in X-Gemini-Key. Neither the key nor the passages are ever logged. The question and the passages
 are capped so the function cannot serve as a general Gemini proxy.
 """
 import logging
@@ -24,7 +24,7 @@ MAX_QUESTION = 500
 MAX_PASSAGES = 5
 MAX_PASSAGE = 4000
 CLIENT_CAP = 30
-CAP_PER_KEY = 200  # under the model's free daily requests; set ANSWER_DAILY_CAP_PER_KEY from AI Studio's quota page
+CAP_PER_KEY = 200  # with REWRITE_DAILY_CAP_PER_KEY, under the model's free daily requests; set from AI Studio's quota page
 
 RAG_INSTRUCTIONS = (
     "Answer using only the context below. Cite the sources you use as [n]. "
@@ -76,7 +76,11 @@ def handle(body: dict, headers: dict, pool: KeyPool | None, answer_fn, client_ca
     except Exception as e:  # any SDK, network or key failure: never echo it, it can contain the key
         log_call(MODEL, "answer_demo", f"error:{type(e).__name__}", source, len(prompt), round(1000 * (time.perf_counter() - start)))
         return 502, {"error": MSG_FAILED}
-    log_call(MODEL, "answer_demo", "ok", source, len(prompt), round(1000 * (time.perf_counter() - start)))
+    ms = round(1000 * (time.perf_counter() - start))
+    if not text.strip():  # a blocked or cut-off generation: nothing to show, so fail like any other model failure
+        log_call(MODEL, "answer_demo", "error:empty", source, len(prompt), ms)
+        return 502, {"error": MSG_FAILED}
+    log_call(MODEL, "answer_demo", "ok", source, len(prompt), ms)
 
     return 200, {"model": MODEL, "answer": text, "source": "own" if source == "own" else "site"}
 
@@ -86,7 +90,7 @@ class handler(BaseHTTPRequestHandler):
         from _lib.gemini import answer
 
         body = read_json(self)
-        pool = pool_from_env("gen", "ANSWER_DAILY_CAP_PER_KEY", CAP_PER_KEY)
+        pool = pool_from_env("gen-answer", "ANSWER_DAILY_CAP_PER_KEY", CAP_PER_KEY)
         if body is None:
             status, payload = 400, {"error": "Send JSON like {\"question\": \"...\", \"passages\": [{\"text\": \"...\", \"page\": 1}]}."}
         else:
