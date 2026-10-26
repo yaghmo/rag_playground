@@ -17,7 +17,7 @@ export const lessons: Lesson[] = [
   { slug: "answer", n: 7, titleKey: "lesson.answer", ready: true },
   { slug: "measure", n: 8, titleKey: "lesson.measure", ready: true },
   { slug: "compare", n: 9, titleKey: "lesson.compare", ready: true },
-  { slug: "playground", n: 10, titleKey: "lesson.playground", ready: false },
+  { slug: "playground", n: 10, titleKey: "lesson.playground", ready: true },
 ];
 
 /** Previous and next ready lessons around `slug`. */

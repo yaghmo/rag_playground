@@ -1,0 +1,335 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import type { Locale } from "@/lib/i18n/t";
+import { fill, type notebook } from "@/lib/notebook.content";
+import { Bm25 } from "@/lib/playground/bm25";
+import { createEmbedder, type Embedder } from "@/lib/playground/embedder";
+import { decodeF16Base64 } from "@/lib/playground/fp16";
+import { retrieve, Runner, stateOf, type LiveState } from "@/lib/playground/notebook";
+import { hasWebGPU, readPdf, readWithGranite } from "@/lib/playground/read";
+import type { Library, Settings, Size } from "@/lib/playground/types";
+import { NotebookSources } from "./NotebookSources";
+import { NotebookChat } from "./NotebookChat";
+import s from "./Notebook.module.css";
+
+export type Copy = (typeof notebook)["en"];
+export type Reading = "browser" | "docling" | "granite";
+export interface Chunk { text: string; page: number; tokens: number }
+export interface LibFile { size: Size; chunks: Chunk[]; vectors: string }
+/** A passage as the page shows it: `page` is the report's own page. */
+export interface Shown { text: string; page: number; tokens: number; rank: number }
+export interface Prepared {
+  id: string; question: string; reference: string; vector: string;
+  saved: { setting: Settings; answer: string; model: string; date: string };
+  savedPassages: Shown[];
+}
+export interface Ask { text: string; prepared?: Prepared }
+export interface Turn {
+  id: number; ask: Ask; settings: Settings; busy: boolean; english: boolean;
+  queries?: string[]; planFailed?: boolean; savedVector?: boolean; passages?: Shown[];
+  state?: LiveState; answer?: { text: string; model: string }; error?: string;
+}
+type Doc =
+  | { kind: "sample" }
+  | { kind: "upload"; id: number; file: File; name: string; pages: number; cuts: Partial<Record<Reading, Record<Size, Chunk[]>>> };
+interface Ready { lib: Library; bm25: Bm25 }
+
+const SIZES: Size[] = [128, 256, 512];
+const MAX_PASSAGE = 4000; // api/answer.py's cap per passage
+const DEFAULT: Settings = { size: 256, mode: "hybrid", plan: true, passages: 3 };
+
+function ready(chunks: Chunk[], vectors: Float32Array, size: Size): Ready {
+  const lib: Library = {
+    size, docs: [{ name: "doc", title: "", kind: "report" }],
+    chunks: chunks.map((c) => ({ doc: 0, page: c.page, text: c.text, tokens: c.tokens })), vectors,
+  };
+  return { lib, bm25: new Bm25(chunks.map((c) => c.text)) };
+}
+
+/** Settles with `p`, or rejects as soon as the run is aborted (a worker's job cannot be cancelled, only dropped). */
+const until = <T,>(p: Promise<T>, signal: AbortSignal) => new Promise<T>((resolve, reject) => {
+  signal.throwIfAborted();
+  signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+  p.then(resolve, reject);
+});
+
+async function post(path: string, body: unknown, signal: AbortSignal, ownKey = ""): Promise<{ status: number; data: Record<string, unknown> }> {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (ownKey.trim()) headers["X-Gemini-Key"] = ownKey.trim();
+  try {
+    const res = await fetch(path, { method: "POST", headers, body: JSON.stringify(body), signal });
+    return { status: res.status, data: await res.json().catch(() => ({})) };
+  } catch (e) {
+    if (signal.aborted) throw e;
+    return { status: 0, data: {} };
+  }
+}
+
+/** Cuts a reading at the three sizes in one call: each size is then a switch away, with no new request. */
+async function cut(text: string, signal: AbortSignal): Promise<Record<Size, Chunk[]>> {
+  const { status, data } = await post("/api/chunk", { text, sizes: SIZES, pages: true }, signal);
+  if (status !== 200 || !Array.isArray(data.sizes)) throw new Error(stateOf(status, data.error as string) === "client" ? "client" : "cut");
+  const out = {} as Record<Size, Chunk[]>;
+  for (const z of data.sizes as { tokens: Size; chunks: { content: string; page: number; tokens: number }[] }[]) {
+    out[z.tokens] = z.chunks.map((c) => ({ text: c.content, page: c.page, tokens: c.tokens }));
+  }
+  return out;
+}
+
+export function Notebook({ locale, c, source, reportPages, initial, questions }: {
+  locale: Locale; c: Copy; source: string; reportPages: number[]; initial: LibFile; questions: Prepared[];
+}) {
+  const [settings, setSettings] = useState<Settings>(DEFAULT);
+  const [reading, setReading] = useState<Reading>("browser");
+  const [doc, setDoc] = useState<Doc>({ kind: "sample" });
+  // the passages on screen: the ready-made report at 256 until a switch changes it, so they are in the server HTML
+  const [chunks, setChunks] = useState<Chunk[]>(initial.chunks);
+  const [status, setStatus] = useState(""); // what the Sources side is doing, or why it stopped
+  const [graniteOffer, setGraniteOffer] = useState<"ask" | "scan" | null>(null);
+  const [scan, setScan] = useState<{ file: File; pages: number } | null>(null); // a file with no text, waiting for Granite-Docling
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [step, setStep] = useState(""); // what the current question is waiting on
+  const [ownKey, setOwnKey] = useState(""); // component state only: gone with the tab
+  const [modelReady, setModelReady] = useState(false);
+
+  const runner = useRef(new Runner());
+  const last = useRef<Ask | null>(null); // the question a switch asks again
+  const embedder = useRef<Embedder | null>(null);
+  const libs = useRef(new Map<string, { p: Promise<Ready>; signal?: AbortSignal }>());
+  const turnId = useRef(0);
+  const docId = useRef(0);
+  const sampleReady = useMemo(() => ready(initial.chunks, decodeF16Base64(initial.vectors), initial.size), [initial]);
+
+  const shownPage = (d: Doc, page: number) => (d.kind === "sample" ? reportPages[page - 1] ?? page : page);
+
+  function embed(texts: string[], kind: "query" | "passage", onProgress?: (n: number, of: number) => void) {
+    embedder.current ??= createEmbedder(); // the 34 MB download starts here, on the visitor's question or file
+    return embedder.current.embed(texts, kind, onProgress).then((v) => { setModelReady(true); return v; });
+  }
+
+  /** The searchable passages for a document, reading and size; each is built once and kept for the tab. */
+  function library(d: Doc, rd: Reading, size: Size, signal: AbortSignal): Promise<Ready> {
+    const key = `${d.kind === "sample" ? "sample" : d.id}|${rd}|${size}`;
+    if (d.kind === "sample" && rd === "browser" && size === initial.size) return Promise.resolve(sampleReady);
+    const hit = libs.current.get(key);
+    if (hit && !hit.signal?.aborted) return until(hit.p, signal);
+    let p: Promise<Ready>;
+    if (d.kind === "sample") {
+      // a fetch belongs to its run: an aborted one is dropped from the cache and fetched again next time
+      p = fetch(`/playground/sample/${rd}-${size}.json`, { signal }).then((r) => r.json() as Promise<LibFile>)
+        .then((f) => ready(f.chunks, decodeF16Base64(f.vectors), size));
+      libs.current.set(key, { p, signal });
+    } else {
+      const cs = d.cuts[rd]?.[size] ?? [];
+      if (!modelReady) setStatus(c.embedder.loading);
+      p = embed(cs.map((x) => x.text), "passage", (n, of) => setStatus(fill(c.embedder.progress, { n, of })))
+        .then((vs) => {
+          const flat = new Float32Array(vs.length * 384);
+          vs.forEach((v, i) => flat.set(v, i * 384));
+          return ready(cs, flat, size);
+        });
+      libs.current.set(key, { p });
+    }
+    p.catch(() => libs.current.delete(key));
+    return until(p, signal);
+  }
+
+  async function answer(q: Ask, st: Settings, d: Doc, r: Ready, signal: AbortSignal): Promise<Partial<Turn>> {
+    let queries = [q.text];
+    let planFailed = false;
+    if (st.plan) {
+      setStep(c.ask.planning);
+      const res = await post("/api/rewrite", { history: [], followUp: q.text }, signal, ownKey);
+      const planned = Array.isArray(res.data.searches)
+        ? (res.data.searches as { query?: unknown }[]).map((x) => String(x.query ?? "").trim()).filter(Boolean) : [];
+      if (res.status === 200 && planned.length) queries = planned;
+      else planFailed = true;
+    }
+    setStep(c.ask.searching);
+    const own = q.prepared && d.kind === "sample" ? decodeF16Base64(q.prepared.vector) : null;
+    // a prepared question searches with its shipped numbers until the visitor has the search model
+    const savedVector = !!own && !modelReady && queries.some((x) => x !== q.text);
+    let vectors: Float32Array[];
+    if (own && (savedVector || queries.every((x) => x === q.text))) vectors = queries.map(() => own);
+    else {
+      if (!modelReady) setStep(c.embedder.loading);
+      vectors = await until(embed(queries, "query"), signal);
+    }
+    const hits = retrieve(r.lib, r.bm25, queries.map((text, i) => ({ text, vector: vectors[i] })), st);
+    const passages = hits.map(({ chunk, rank }) => {
+      const x = r.lib.chunks[chunk];
+      return { text: x.text, page: shownPage(d, x.page ?? 0), tokens: x.tokens, rank };
+    });
+    setStep(c.ask.answering);
+    // shortcut: an uploaded passage past 4,000 characters is sent cut; the cap is api/answer.py's, raise both together
+    const res = await post("/api/answer", { question: q.text, passages: passages.map((p) => ({ text: p.text.slice(0, MAX_PASSAGE), page: p.page })) }, signal, ownKey);
+    const state = stateOf(res.status, typeof res.data.error === "string" ? res.data.error : undefined);
+    const ok = state === "ok" && typeof res.data.answer === "string";
+    return {
+      queries: st.plan && !planFailed ? queries : undefined, planFailed, savedVector, passages,
+      state: ok ? "ok" : state === "ok" ? "failed" : state,
+      answer: ok ? { text: res.data.answer as string, model: String(res.data.model) } : undefined,
+    };
+  }
+
+  /** One run: the passages for these switches, then the last question asked again. A newer run drops this one. */
+  function go(st: Settings, rd: Reading, d: Doc, ask: Ask | null) {
+    const id = ++turnId.current;
+    setTurns((ts) => {
+      const kept = ts.filter((t) => !t.busy); // a run still waiting is superseded
+      return ask ? [{ id, ask, settings: st, busy: true, english: d.kind === "sample" }, ...kept] : kept;
+    });
+    setStep("");
+    // an upload's passages are cut already: the list and counts change at once, the numbers follow
+    const cuts = d.kind === "upload" ? d.cuts[rd]?.[st.size] : undefined;
+    if (cuts) setChunks(cuts);
+    runner.current.run(async (signal) => {
+      const r = await library(d, rd, st.size, signal);
+      signal.throwIfAborted();
+      setChunks(r.lib.chunks.map((x) => ({ text: x.text, page: x.page ?? 0, tokens: x.tokens })));
+      setStatus("");
+      return ask ? answer(ask, st, d, r, signal) : {};
+    }).then((res) => {
+      if (res === undefined) return;
+      setStep("");
+      if (ask) setTurns((ts) => ts.map((t) => (t.id === id ? { ...t, ...res, busy: false } : t)));
+    }).catch((e: Error) => {
+      const why = e.message === "memory" ? c.embedder.memory : e.message === "model" ? c.embedder.model : c.file.loadFailed;
+      setStep("");
+      if (ask) setTurns((ts) => ts.map((t) => (t.id === id ? { ...t, busy: false, error: why } : t)));
+      else setStatus(why);
+    });
+  }
+
+  function ask(q: Ask) {
+    last.current = q;
+    go(settings, reading, doc, q);
+  }
+
+  function change(next: Settings) {
+    setSettings(next);
+    go(next, reading, doc, last.current);
+  }
+
+  async function switchReading(rd: Reading) {
+    if (rd === "granite" && !(doc.kind === "upload" && doc.cuts.granite)) {
+      // say why before offering a 211 MB download this browser could not run
+      if (await hasWebGPU()) setGraniteOffer("ask");
+      else setStatus(c.granite.noGpu);
+      return;
+    }
+    setGraniteOffer(null);
+    setReading(rd);
+    go(settings, rd, doc, last.current);
+  }
+
+  /** A new document: the questions about the old one no longer apply. */
+  function open(d: Doc, rd: Reading) {
+    last.current = null;
+    setTurns([]);
+    setDoc(d);
+    setReading(rd);
+    go(settings, rd, d, null);
+  }
+
+  /** The Sources side starts a run of its own: a question still waiting is dropped with the run it was in. */
+  function dropWaiting() {
+    setTurns((ts) => ts.filter((t) => !t.busy));
+    setStep("");
+  }
+
+  async function upload(file: File) {
+    dropWaiting();
+    setGraniteOffer(null);
+    setScan(null);
+    setStatus(fill(c.file.reading, { name: file.name }));
+    let why = "";
+    const res = await runner.current.run(async (signal) => {
+      const { pages, text } = await readPdf(file);
+      signal.throwIfAborted();
+      if (!text) return { pages, cuts: null };
+      setStatus(c.file.cutting);
+      return { pages, cuts: await cut(text, signal) };
+    }).catch((e: Error) => {
+      why = { pages: c.file.pages, locked: c.file.locked, client: c.states.client, cut: c.file.cutFailed }[e.message] ?? c.file.failed;
+    });
+    if (why) return setStatus(why);
+    if (!res) return;
+    if (!res.cuts) {
+      // a scan: no text layer; Granite-Docling reads page pictures, where this browser can run it
+      setStatus(c.file.scan);
+      if (await hasWebGPU()) {
+        setScan({ file, pages: res.pages });
+        setGraniteOffer("scan");
+      }
+      return;
+    }
+    open({ kind: "upload", id: ++docId.current, file, name: file.name, pages: res.pages, cuts: { browser: res.cuts } }, "browser");
+  }
+
+  async function readGranite() {
+    const d: Doc | null = scan ? { kind: "upload", id: ++docId.current, file: scan.file, name: scan.file.name, pages: scan.pages, cuts: {} }
+      : doc.kind === "upload" ? doc : null;
+    if (!d) return;
+    dropWaiting();
+    setScan(null);
+    if (!(await hasWebGPU())) {
+      setGraniteOffer(null);
+      return setStatus(c.granite.noGpu);
+    }
+    setGraniteOffer(null);
+    let why = "";
+    const cuts = await runner.current.run(async (signal) => {
+      const text = await readWithGranite(
+        d.file,
+        (n, of) => setStatus(fill(c.granite.page, { n, of })),
+        (loaded, total) => setStatus(fill(c.granite.downloading, { n: Math.round(loaded / 1e6), of: Math.round(total / 1e6) })),
+      );
+      signal.throwIfAborted();
+      setStatus(c.file.cutting);
+      return cut(text, signal);
+    }).catch((e: Error) => {
+      why = e.message === "webgpu" ? c.granite.noGpu : e.message === "client" ? c.states.client : c.granite.failed;
+    });
+    if (why) return setStatus(why);
+    if (!cuts) return;
+    const next: Doc = { ...d, cuts: { ...d.cuts, granite: cuts } };
+    // same document, a second reading: the question stays and is asked again on the new passages
+    if (d.cuts.browser) {
+      setDoc(next);
+      setReading("granite");
+      go(settings, "granite", next, last.current);
+    } else open(next, "granite");
+  }
+
+  function backToSample() {
+    setGraniteOffer(null);
+    setScan(null);
+    setStatus("");
+    open({ kind: "sample" }, "browser");
+  }
+
+  const lastState = turns.find((t) => !t.busy)?.state;
+  const sample = doc.kind === "sample";
+  const shownChunks = chunks.map((x) => ({ ...x, page: shownPage(doc, x.page) }));
+
+  return (
+    <div className={`${s.notebook} wide`} data-ui>
+      <NotebookSources
+        c={c} locale={locale}
+        title={sample ? c.report : doc.name} source={sample ? source : undefined}
+        pages={sample ? reportPages.length : doc.pages}
+        chunks={shownChunks}
+        readings={sample ? ["browser", "docling"] : ["browser", "granite"]}
+        unavailable={sample || doc.cuts.browser ? [] : ["browser"]}
+        reading={reading} settings={settings} status={status} graniteOffer={graniteOffer} sample={sample}
+        onReading={switchReading} onSettings={change} onUpload={upload} onGranite={readGranite} onBack={backToSample}
+      />
+      <NotebookChat
+        c={c} locale={locale} questions={sample ? questions : []} turns={turns} step={step} lastState={lastState}
+        ownKey={ownKey} onOwnKey={setOwnKey} modelReady={modelReady} onAsk={ask}
+      />
+    </div>
+  );
+}

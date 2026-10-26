@@ -11,9 +11,10 @@ describe("registry", () => {
     ]);
   });
 
-  it("has every lesson out but the playground, last", () => {
-    expect(lessons.filter((l) => !l.ready).map((l) => l.slug)).toEqual(["playground"]);
-    expect(neighbours("compare")).toEqual({ prev: lessons[8] });
+  it("has every lesson out, the playground last", () => {
+    expect(lessons.filter((l) => !l.ready)).toEqual([]);
+    expect(neighbours("compare")).toEqual({ prev: lessons[8], next: lessons[10] });
+    expect(neighbours("playground")).toEqual({ prev: lessons[9] });
   });
 
   it("has no neighbours when only one lesson is ready", () => {

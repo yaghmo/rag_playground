@@ -1,0 +1,112 @@
+/* Lesson 10: the Sources side and the chat. Paper ground, white turns, one pencil for the action and the citations. */
+.notebook { background: var(--bg); border-radius: var(--radius); padding: var(--space-3); margin: var(--space-3) 0 var(--space-4); display: grid; gap: var(--space-3); }
+@media (max-width: 47.99rem) { .notebook { padding: var(--space-2); } }
+@media (min-width: 64rem) { .notebook { grid-template-columns: 15rem minmax(0, 1fr); align-items: start; } }
+
+/* Sources: a bar above the chat on a phone, a column beside it from 64rem */
+.sources summary {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; min-height: 44px; padding: 0.625rem 0.875rem;
+  background: var(--sheet); border-radius: var(--radius); cursor: pointer;
+}
+.summaryDoc { color: var(--soft); font-size: var(--size-small); }
+.sourcesBody { display: grid; gap: var(--space-3); padding-top: var(--space-2); }
+@media (min-width: 64rem) {
+  .sources summary { display: none; }
+  .sourcesBody { padding-top: 0; }
+}
+.docTitle { font-size: 1rem; line-height: 1.3; }
+.counts { margin: 0.25rem 0 0; }
+.small { color: var(--soft); font-size: var(--size-small); margin: 0.5rem 0 0; }
+.small p { margin: 0 0 0.375rem; }
+.offer { background: var(--sheet); border-radius: var(--radius); padding: var(--space-2); margin-top: var(--space-1); }
+.offer p { margin: 0 0 0.5rem; }
+
+.secondary {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 0; border-radius: var(--radius);
+  background: var(--step); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.secondary:hover { background: var(--acc-bg); color: var(--acc-ink); }
+.secondary:active { transform: scale(0.98); }
+.upload input:focus-visible + label { outline: 2px solid var(--acc); outline-offset: 3px; }
+.link { border: 0; background: none; padding: 0; min-height: 44px; font: inherit; font-weight: 600; color: var(--acc); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.link:hover { color: var(--acc-ink); }
+.sourceStatus { margin: 0; font-weight: 600; }
+.sourceStatus:empty { display: none; }
+
+.all summary { display: flex; align-items: center; min-height: 44px; color: var(--acc); font-weight: 600; cursor: pointer; }
+.allList { list-style: none; margin: var(--space-1) 0 0; padding: 0; display: grid; gap: 4px; }
+@media (min-width: 64rem) { .allList { max-height: 32rem; overflow-y: auto; } }
+.allList li { background: var(--sheet); border-radius: var(--radius); padding: 0.75rem 1rem; }
+.meta { margin: 0 0 0.25rem; color: var(--soft); font-size: var(--size-small); }
+.passageText { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* the chat: prepared questions, the box, then the answers, newest first */
+.chat { min-width: 0; container-type: inline-size; }
+.label { font-weight: 600; margin: 0 0 0.5rem; }
+.prepared { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: 4px; }
+.prepared button {
+  width: 100%; min-height: 44px; padding: 0.625rem 1rem; border: 0; border-radius: var(--radius); background: var(--sheet);
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background-color 150ms;
+}
+.prepared button:hover { background: var(--acc-bg); color: var(--acc-ink); }
+/* DESIGN.md inputs: a white field with a 1px step border */
+.input {
+  flex: 1 1 16rem; min-width: 0; min-height: 44px; font: inherit; color: var(--ink); background: var(--sheet);
+  border: 1px solid var(--step); border-radius: var(--radius); padding: 0.625rem 0.75rem; /* taste-skill-ignore */
+}
+.input:focus-visible { border-color: var(--acc); }
+.primary {
+  min-height: 44px; padding: 0.625rem 1.125rem; border: 0; border-radius: var(--radius); background: var(--acc); color: var(--sheet);
+  font: inherit; font-weight: 700; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.primary:hover { background: var(--acc-ink); }
+.status { margin: var(--space-2) 0; font-weight: 600; }
+.status:empty { margin: 0; }
+
+.turns { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.turn { background: var(--sheet); border-radius: var(--radius); padding: var(--space-3); min-width: 0; }
+@media (max-width: 47.99rem) { .turn { padding: var(--space-2); } }
+.turn > * + * { margin-top: var(--space-2); }
+.turn > .small { margin-top: 0.25rem; }
+.question { margin: 0; font-weight: 600; line-height: 1.4; }
+.you { color: var(--soft); font-weight: 400; margin-right: 0.25rem; }
+/* a question still waiting: the status line above says on what */
+.turn[aria-busy="true"] { animation: wait 1.4s ease-in-out infinite alternate; }
+@keyframes wait { to { opacity: 0.6; } }
+.own summary { display: flex; align-items: center; min-height: 44px; }
+.queries ul { margin: 0; padding-left: 1.25rem; }
+.problem { font-weight: 600; }
+.answer { margin: 0 0 0.5rem; white-space: pre-line; max-width: 65ch; }
+
+/* a citation: small in the line, 44px to the finger */
+.cite {
+  position: relative; border: 0; border-radius: 2px; padding: 0 0.25rem; background: var(--acc-bg); color: var(--acc-ink);
+  font: inherit; font-weight: 700; cursor: pointer; transition: background-color 150ms, color 150ms;
+}
+.cite::after { content: ""; position: absolute; inset: -12px -6px; }
+.cite:hover, .cite[aria-expanded="true"] { background: var(--acc); color: var(--sheet); }
+
+.sent { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.passageButton {
+  width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border: 0; border-radius: var(--radius); background: var(--bg);
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: background-color 150ms;
+}
+.passageButton:hover { background: var(--step); }
+.passageButton[aria-expanded="true"] { background: var(--acc-bg); color: var(--acc-ink); }
+.cn { font-weight: 700; }
+.opened { background: var(--bg); border-radius: var(--radius); padding: 0.75rem 1rem; margin-top: 4px; animation: open 260ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes open { from { opacity: 0; transform: translateY(-6px); } }
+
+.saved > * + * { margin-top: var(--space-2); }
+.savedGrid { display: grid; gap: var(--space-2); align-items: start; }
+@container (min-width: 40rem) { .savedGrid { grid-template-columns: minmax(0, 1fr) 13rem; } }
+.reference { background: var(--acc-bg); border-radius: var(--radius); padding: var(--space-2); }
+.reference p { margin: 0; }
+.reference p + p { margin-top: 0.25rem; }
+
+/* without script: the prepared questions with their saved answers, as plain text */
+.static { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.static > li { background: var(--sheet); border-radius: var(--radius); padding: var(--space-3); }
+.static h3 { font-size: 1rem; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) { .turn[aria-busy="true"] { animation: none; opacity: 0.6; } }
