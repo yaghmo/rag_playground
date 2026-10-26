@@ -14,4 +14,10 @@ describe("lesson 9, the explorer", () => {
       expect(Object.keys(l.options.passages)).toEqual(["1", "2", "3", "5"]);
     }
   });
+
+  // the grid shows keyword counts moving by up to 2 between the two indexes, so the note must not promise none
+  it("does not say the embedder changes nothing for keyword search", () => {
+    expect(explorer.en.unused.embedder).not.toMatch(/changes nothing/);
+    expect(explorer.fr.unused.embedder).not.toMatch(/ne change rien/);
+  });
 });

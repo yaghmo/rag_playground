@@ -63,10 +63,11 @@ export function Explorer({ locale, grid, labels: c, initialQuestion }: Props) {
     setPulse((p) => ({ from: Math.min(...first), n: p.n + 1 }));
   }
 
-  async function pick(i: number) {
+  // focus follows only the arrow keys on the dots; Previous/Next keep focus (and the scroll) where they are
+  async function pick(i: number, focus = false) {
     const n = Math.max(0, Math.min(grid.questions.length - 1, i));
     setPicked(n);
-    dotRefs.current[n]?.focus();
+    if (focus) dotRefs.current[n]?.focus();
     setLoaded({ status: "loading" });
     try {
       const q = await wrap(loadQuestion(grid.questions[n], window.fetch.bind(window)));
@@ -80,7 +81,7 @@ export function Explorer({ locale, grid, labels: c, initialQuestion }: Props) {
     const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: COLUMNS, ArrowUp: -COLUMNS, Home: -i, End: grid.questions.length - 1 - i }[e.key];
     if (step === undefined) return;
     e.preventDefault();
-    pick(i + step);
+    pick(i + step, true);
   }
 
   const delta = (now: number, then: number | null) => {

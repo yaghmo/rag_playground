@@ -43,8 +43,8 @@ const en = {
   notMeasured: "No answer run for this setting. The nearest one that has, {list}: {n} of 150.",
   useNearest: "Switch to it",
   unused: {
-    embedder: "Keyword search does not use the embedder, so this switch changes nothing here.",
-    reorder: "The page type rule looks for the statement the plan names. With the plan off it has nothing to look for.",
+    embedder: "Keyword search does not use the embedder. The two indexes were built separately and cut a few passages differently, so the count can move by one or two.",
+    reorder: "The page type rule looks for the statement the plan names. With the plan off it has nothing to look for, so the page type part changes nothing.",
   },
   dotsLabel: "The 150 questions",
   dotsCaption: "Each dot is a question. Filled: its right page was sent. A dark centre: the answer was right. Pick one to read it.",
@@ -126,8 +126,8 @@ const fr: typeof en = {
   notMeasured: "Aucune réponse mesurée pour ce réglage. Le plus proche qui en a, {list} : {n} sur 150.",
   useNearest: "Passer à celui-ci",
   unused: {
-    embedder: "La recherche par mots n'utilise pas le modèle de vecteurs : ce réglage ne change rien ici.",
-    reorder: "La règle du type de page cherche l'état financier que le plan nomme. Sans plan, elle n'a rien à chercher.",
+    embedder: "La recherche par mots n'utilise pas le modèle de vecteurs. Les deux index ont été construits à part et découpent quelques passages autrement : le compte peut bouger d'un ou deux.",
+    reorder: "La règle du type de page cherche l'état financier que le plan nomme. Sans plan, elle n'a rien à chercher : la partie type de page ne change rien.",
   },
   dotsLabel: "Les 150 questions",
   dotsCaption: "Chaque point est une question. Plein : sa bonne page a été envoyée. Un centre foncé : la réponse était bonne. Choisissez-en un pour le lire.",

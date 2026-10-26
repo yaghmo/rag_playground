@@ -66,7 +66,7 @@ export function unusedSwitches(s: Setting): (keyof Setting)[] {
   const out: (keyof Setting)[] = [];
   if (s.search === "keyword") out.push("embedder");
   // the page type rule looks for the statements the plan's hints name: with the plan off there are none
-  if (s.plan === "off" && s.reorder === "type") out.push("reorder");
+  if (s.plan === "off" && (s.reorder === "type" || s.reorder === "type+rerank")) out.push("reorder");
   return out;
 }
 
@@ -79,10 +79,10 @@ export function compare(before: number, after: number): "same" | "up" | "down" {
 /** Wraps loads so that one started before a newer one resolves to "stale". */
 export function latest<T>(): (p: Promise<T>) => Promise<T | "stale"> {
   let n = 0;
-  return async (p) => {
+  return (p) => {
     const mine = ++n;
-    const v = await p;
-    return mine === n ? v : "stale";
+    // a failure is stale too once a newer load started, so it never replaces the newer question
+    return p.then((v) => (mine === n ? v : "stale"), (e) => { if (mine !== n) return "stale"; throw e; });
   };
 }
 

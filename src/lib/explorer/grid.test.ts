@@ -87,6 +87,11 @@ describe("unused switches", () => {
     expect(unusedSwitches({ ...DEFAULT, plan: "off", reorder: "type" })).toContain("reorder");
     expect(unusedSwitches({ ...DEFAULT, plan: "on", reorder: "type" })).not.toContain("reorder");
   });
+
+  it("says the page type part does nothing without the plan, also before the reranker", () => {
+    expect(unusedSwitches({ ...DEFAULT, plan: "off", reorder: "type+rerank" })).toContain("reorder");
+    expect(unusedSwitches({ ...DEFAULT, plan: "off", reorder: "rerank" })).not.toContain("reorder");
+  });
 });
 
 describe("compare", () => {
@@ -106,6 +111,20 @@ describe("latest", () => {
     expect(await fast).toBe("q2");
     finishSlow("q1");
     expect(await slow).toBe("stale");
+  });
+
+  it("drops an earlier load that fails after a newer one", async () => {
+    const wrap = latest<string>();
+    let failSlow!: (e: Error) => void;
+    const slow = wrap(new Promise((_, no) => { failSlow = no; }));
+    expect(await wrap(Promise.resolve("q2"))).toBe("q2");
+    failSlow(new Error("404"));
+    expect(await slow).toBe("stale");
+  });
+
+  it("still reports the failure of the latest load", async () => {
+    const wrap = latest<string>();
+    await expect(wrap(Promise.reject(new Error("404")))).rejects.toThrow("404");
   });
 });
 
