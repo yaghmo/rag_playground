@@ -3,12 +3,11 @@
 Gemini free-tier quotas are per Google project and reset at midnight Pacific time, so the counters are keyed
 by key index and Pacific date. The store is anything with incr/expire/get (Upstash Redis in production).
 """
-from datetime import date, datetime, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Callable
 from zoneinfo import ZoneInfo
 
 PACIFIC = ZoneInfo("America/Los_Angeles")
-COUNTER_TTL = 2 * 24 * 3600
 
 
 class CapReached(Exception):
@@ -21,6 +20,14 @@ class WindowClosed(Exception):
 
 def pacific_date(now: datetime | None = None) -> date:
     return (now or datetime.now(timezone.utc)).astimezone(PACIFIC).date()
+
+
+def seconds_to_reset(now: datetime | None = None) -> int:
+    """Seconds until the next Pacific midnight plus an hour: a counter ends with its day, not two days later."""
+    local = (now or datetime.now(timezone.utc)).astimezone(PACIFIC)
+    midnight = datetime.combine(local.date() + timedelta(days=1), time.min, tzinfo=PACIFIC)
+    # subtract in UTC: aware datetimes in one zone subtract as wall-clock time, which is wrong across a DST change
+    return int((midnight.astimezone(timezone.utc) - local.astimezone(timezone.utc)).total_seconds()) + 3600
 
 
 class KeyPool:
@@ -40,7 +47,7 @@ class KeyPool:
             counter = f"{self.name}:{i}:{day.isoformat()}"
             used = self.store.incr(counter)
             if used == 1:
-                self.store.expire(counter, COUNTER_TTL)
+                self.store.expire(counter, seconds_to_reset())
             if used <= self.cap:
                 return i, key
         raise CapReached
@@ -51,5 +58,5 @@ def client_allowed(store, client: str, cap: int, day: date) -> bool:
     counter = f"client:{client}:{day.isoformat()}"
     used = store.incr(counter)
     if used == 1:
-        store.expire(counter, COUNTER_TTL)
+        store.expire(counter, seconds_to_reset())
     return used <= cap

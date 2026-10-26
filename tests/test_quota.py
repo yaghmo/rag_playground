@@ -3,7 +3,7 @@ from datetime import date, datetime, timezone
 import pytest
 
 from conftest import FakeStore
-from _lib.quota import CapReached, KeyPool, WindowClosed, pacific_date
+from _lib.quota import CapReached, KeyPool, WindowClosed, pacific_date, seconds_to_reset
 
 
 def pool(keys, cap, until=None, today=date(2026, 10, 23)):
@@ -42,8 +42,13 @@ def test_counter_key_uses_pacific_date_and_expires():
     store = FakeStore()
     KeyPool(store, ["a"], 5, None, today=lambda: date(2026, 10, 23)).take()
     assert store.data == {"quota:0:2026-10-23": 1}
-    assert store.ttl["quota:0:2026-10-23"] == 2 * 24 * 3600
+    assert abs(store.ttl["quota:0:2026-10-23"] - seconds_to_reset()) <= 2
 
 
 def test_pacific_date_lags_utc():
     assert pacific_date(datetime(2026, 10, 24, 6, 0, tzinfo=timezone.utc)) == date(2026, 10, 23)
+
+
+def test_counters_end_one_hour_after_the_next_pacific_midnight():
+    assert seconds_to_reset(datetime(2026, 10, 27, 6, 59, tzinfo=timezone.utc)) == 60 + 3600  # 23:59 PDT
+    assert seconds_to_reset(datetime(2026, 10, 27, 7, 0, tzinfo=timezone.utc)) == 86400 + 3600  # 00:00 PDT

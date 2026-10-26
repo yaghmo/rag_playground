@@ -126,6 +126,7 @@ export default async function Home({ params }: Params) {
         <p className={s.name}>{t(lang, "site.title")}</p>
         <div className={s.footRow}>
           <p>{c.credit}</p>
+          <Link href={`/${lang}/privacy`}>{t(lang, "footer.privacy")}</Link>
           <LangSwitch locale={lang} path="" />
         </div>
       </footer>

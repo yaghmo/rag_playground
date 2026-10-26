@@ -32,6 +32,11 @@
 .pager a span { font-size: var(--size-small); font-weight: 400; color: var(--soft); }
 .next { text-align: right; margin-left: auto; }
 
+/* a small way to the privacy page, under the sheet */
+.legal { grid-column: 1 / -1; margin: 0; font-size: var(--size-small); }
+.legal a { color: var(--soft); }
+.legal a:hover { color: var(--acc); }
+
 .toc { display: none; }
 .tocTitle { font-weight: 600; margin: 0 0 var(--space-1); }
 .toc ul { list-style: none; margin: 0; padding: 0; }

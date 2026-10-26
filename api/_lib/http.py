@@ -1,4 +1,6 @@
 """What every demo function shares: headers, the visitor's address, the key it may use, the llm_call log, JSON I/O."""
+import hashlib
+import hmac
 import json
 import logging
 import os
@@ -35,6 +37,18 @@ def client_of(headers: dict) -> str:
     return (header(headers, "x-forwarded-for") or "unknown").split(",")[0].strip() or "unknown"
 
 
+class MissingSecret(Exception):
+    """CLIENT_HASH_SECRET is not set, so a visitor's address cannot be hashed."""
+
+
+def client_id(headers: dict, secret: str | None = None) -> str:
+    """The visitor's address as a keyed hash (first 16 hex characters): the only form of it that reaches Redis."""
+    secret = os.environ.get("CLIENT_HASH_SECRET", "") if secret is None else secret
+    if not secret:
+        raise MissingSecret
+    return hmac.new(secret.encode(), client_of(headers).encode(), hashlib.sha256).hexdigest()[:16]
+
+
 def take_key(headers: dict, pool: KeyPool | None, client_cap: int) -> tuple[str, int | str]:
     """(key, source): the visitor's own key, or a site key counted against the visitor's and the key's daily caps."""
     own = (header(headers, "X-Gemini-Key") or "").strip()
@@ -45,13 +59,16 @@ def take_key(headers: dict, pool: KeyPool | None, client_cap: int) -> tuple[str,
     try:
         if pool.until is not None and pool.today() > pool.until:
             raise WindowClosed
-        if not client_allowed(pool.store, client_of(headers), client_cap, pool.today()):
+        if not client_allowed(pool.store, client_id(headers), client_cap, pool.today()):
             raise Refused(429, {"error": MSG_CLIENT})
         index, key = pool.take()
     except CapReached:
         raise Refused(429, {"error": MSG_CAPPED})
     except WindowClosed:
         raise Refused(403, {"error": MSG_WINDOW})
+    except MissingSecret:
+        logger.error("CLIENT_HASH_SECRET is not set")
+        raise Refused(503, {"error": MSG_UNAVAILABLE})
     except Refused:
         raise
     except Exception as e:  # the counter store is down: refuse rather than spend keys uncounted

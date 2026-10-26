@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib.http import MSG_FAILED, Refused, log_call, pool_from_env, read_json, send_json, take_key  # noqa: E402
 from _lib.planner import SCHEMA, build_prompt, parse  # noqa: E402
 from _lib.quota import KeyPool  # noqa: E402
+from _lib.trail import body_chars, pool_store, record  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 
@@ -68,11 +69,13 @@ class handler(BaseHTTPRequestHandler):
         from _lib.gemini import complete
 
         body = read_json(self)
+        pool = pool_from_env("gen", "REWRITE_DAILY_CAP_PER_KEY", CAP_PER_KEY)
         if body is None:
             status, payload = 400, {"error": "Send JSON like {\"history\": [...], \"followUp\": \"...\"}."}
         else:
             status, payload = handle(
-                body, dict(self.headers), pool_from_env("gen", "REWRITE_DAILY_CAP_PER_KEY", CAP_PER_KEY),
+                body, dict(self.headers), pool,
                 lambda key, prompt: complete(key, prompt, MODEL, SCHEMA),
                 int(os.environ.get("REWRITE_CLIENT_DAILY_CAP", str(CLIENT_CAP))))
+        record(pool_store(pool), dict(self.headers), "rewrite", status, payload.get("source"), body_chars(self.headers, 16_384))
         send_json(self, status, payload)
