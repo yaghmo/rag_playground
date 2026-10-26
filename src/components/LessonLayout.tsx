@@ -69,6 +69,8 @@ export function LessonLayout({ locale, slug, lead, toc, children }: Props) {
           <p className={s.tocTitle}>{t(locale, "nav.onThisPage")}</p>
           <TocSpy items={toc} />
         </aside>
+
+        <p className={s.legal}><Link href={`/${locale}/privacy`}>{t(locale, "footer.privacy")}</Link></p>
       </div>
     </>
   );

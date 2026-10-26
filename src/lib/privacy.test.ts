@@ -1,0 +1,26 @@
+import { describe, it, expect } from "vitest";
+import { checkLessonCopy } from "./copy";
+import { privacy } from "./privacy.content";
+
+describe("privacy page", () => {
+  it("passes the copy check", () => {
+    expect(checkLessonCopy(privacy.en, privacy.fr)).toEqual([]);
+  });
+
+  for (const lang of ["en", "fr"] as const) {
+    const all = JSON.stringify(privacy[lang]);
+    it(`${lang}: gives the contact, the 30 days, and names Vercel and Google`, () => {
+      expect(all).toContain("yaghmo.belmir@gmail.com");
+      expect(all).toContain("30");
+      expect(all).toContain("Vercel");
+      expect(all).toContain("Google");
+    });
+    it(`${lang}: says there is no cookie, and never speaks of one otherwise`, () => {
+      expect(all).toMatch(/no cookie|aucun cookie/i);
+      const text = Object.values(privacy[lang]).flatMap((v) => (typeof v === "string" ? [v] : v.text)).join("\n");
+      for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+        if (/cookie/i.test(sentence)) expect(sentence).toMatch(/no cookie|aucun cookie/i);
+      }
+    });
+  }
+});

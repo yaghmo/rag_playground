@@ -1,0 +1,94 @@
+import type { Locale } from "./i18n/t";
+
+export interface Section { title: string; text: string[] }
+export interface PrivacyCopy {
+  title: string;
+  description: string;
+  lead: string;
+  logged: Section;
+  never: Section;
+  howLong: Section;
+  others: Section;
+  contact: Section;
+}
+
+/** The privacy page. What it says must match api/_lib: the hashed address, the trail's fields, 30 days, the counters. */
+const en: PrivacyCopy = {
+  title: "Privacy",
+  description: "What this course site keeps when you run a live demo, why, and for how long.",
+  lead: "I keep very little. This page says what, why and for how long.",
+  logged: {
+    title: "What I keep",
+    text: [
+      "Each time you run a live demo, I write one line in a security log: the time, which demo, whether it worked, your country, your browser family (Chrome, Edge, Firefox, Safari or other), whether you are on a phone, tablet or desktop, whether the site's key or your own key was used, and how many characters you sent.",
+      "Your address is kept only as a hash, a scrambled code that cannot be turned back into the address. The same hash counts your free runs for the day.",
+      "I keep the log for security: to spot abuse of the free demos. Only I read it, with a script on my own computer.",
+    ],
+  },
+  never: {
+    title: "What I never keep",
+    text: [
+      "Never your text, your file, your question, the answer or your key. Only the number of characters you sent.",
+      "No cookie, no tracking, and nothing about you stored in your browser.",
+    ],
+  },
+  howLong: {
+    title: "For how long",
+    text: [
+      "Each line of the log is deleted after 30 days.",
+      "Your daily counter is deleted a little after the day ends.",
+    ],
+  },
+  others: {
+    title: "What I do not control",
+    text: [
+      "The free demos run on the site's Gemini keys. Google's free tier may use what is sent to improve its products, so do not paste anything private.",
+      "Vercel, which hosts the site, keeps its own request logs, with addresses, as its plan allows. Neither is in my hands.",
+    ],
+  },
+  contact: {
+    title: "Contact",
+    text: ["Questions about this page? Write to yaghmo.belmir@gmail.com."],
+  },
+};
+
+const fr: typeof en = {
+  title: "Confidentialité",
+  description: "Ce que ce site de cours garde quand vous lancez une démo en direct, pourquoi, et combien de temps.",
+  lead: "Je garde très peu. Cette page dit quoi, pourquoi et combien de temps.",
+  logged: {
+    title: "Ce que je garde",
+    text: [
+      "Chaque fois que vous lancez une démo en direct, j'écris une ligne dans un journal de sécurité : l'heure, la démo, si elle a marché, votre pays, la famille de votre navigateur (Chrome, Edge, Firefox, Safari ou autre), si vous êtes sur un téléphone, une tablette ou un ordinateur, si la clé du site ou votre propre clé a servi, et le nombre de caractères envoyés.",
+      "Votre adresse n'est gardée que sous forme d'empreinte, un code brouillé qu'on ne peut pas retransformer en adresse. La même empreinte compte vos essais gratuits du jour.",
+      "Je garde ce journal pour la sécurité : repérer les abus des démos gratuites. Seul moi le lis, avec un script sur mon propre ordinateur.",
+    ],
+  },
+  never: {
+    title: "Ce que je ne garde jamais",
+    text: [
+      "Jamais votre texte, votre fichier, votre question, la réponse ou votre clé. Seulement le nombre de caractères envoyés.",
+      "Aucun cookie, aucun suivi, et rien sur vous n'est stocké dans votre navigateur.",
+    ],
+  },
+  howLong: {
+    title: "Combien de temps",
+    text: [
+      "Chaque ligne du journal est effacée au bout de 30 jours.",
+      "Votre compteur du jour est effacé un peu après la fin de la journée.",
+    ],
+  },
+  others: {
+    title: "Ce que je ne contrôle pas",
+    text: [
+      "Les démos gratuites tournent sur les clés Gemini du site. L'offre gratuite de Google peut utiliser ce qui est envoyé pour améliorer ses produits : ne collez rien de privé.",
+      "Vercel, qui héberge le site, garde ses propres journaux de requêtes, avec les adresses, selon son offre. Ni l'un ni l'autre ne dépend de moi.",
+    ],
+  },
+  contact: {
+    title: "Contact",
+    text: ["Une question sur cette page ? Écrivez à yaghmo.belmir@gmail.com."],
+  },
+};
+
+export const privacy: Record<Locale, PrivacyCopy> = { en, fr };
