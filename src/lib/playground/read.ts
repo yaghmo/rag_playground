@@ -62,21 +62,34 @@ export async function readPdf(file: File): Promise<{ pages: number; text: string
   }
 }
 
-type GpuNavigator = { gpu?: { requestAdapter(): Promise<{ features: { has(f: string): boolean } } | null> } };
+type GpuNavigator = {
+  gpu?: { requestAdapter(): Promise<{ features: { has(f: string): boolean } } | null> };
+  userAgentData?: { mobile?: boolean };
+};
 
-/** WebGPU with fp16 shaders: the q4f16 parts of Granite-Docling need both. */
+export const isDesktopish = ({ coarsePointer, mobile }: { coarsePointer: boolean; mobile: boolean }): boolean =>
+  !coarsePointer && !mobile;
+
+/** A computer with WebGPU and fp16 shaders: the q4f16 parts of Granite-Docling need both. */
 export async function hasWebGPU(): Promise<boolean> {
   try {
-    const adapter = await (navigator as unknown as GpuNavigator).gpu?.requestAdapter();
+    const nav = navigator as unknown as GpuNavigator;
+    // phones and tablets can have WebGPU too, but a ~210 MB model there likely runs out of memory
+    if (!isDesktopish({ coarsePointer: matchMedia("(pointer: coarse)").matches, mobile: nav.userAgentData?.mobile === true })) return false;
+    const adapter = await nav.gpu?.requestAdapter();
     return !!adapter && adapter.features.has("shader-f16");
   } catch {
     return false;
   }
 }
 
-type Reply = { id: number; type: "done"; doctags: string } | { id: number; type: "error" };
+type Reply =
+  | { id: number; type: "done"; doctags: string }
+  | { id: number; type: "error" }
+  | { type: "download"; loaded: number; total: number };
 
 let worker: Worker | null = null;
+let reportDownload: ((loaded: number, total: number) => void) | undefined; // the current reading's
 let nextId = 0;
 const pending = new Map<number, { resolve: (s: string) => void; reject: (e: Error) => void }>();
 
@@ -92,11 +105,13 @@ function granite(image: ImageData): Promise<string> {
     // created on the visitor's first Granite reading; kept so the model stays loaded
     worker = new Worker(new URL("./granite.worker.ts", import.meta.url), { type: "module" });
     worker.onmessage = (e: MessageEvent<Reply>) => {
-      const p = pending.get(e.data.id);
-      if (!p) return;
-      pending.delete(e.data.id);
-      if (e.data.type === "done") p.resolve(e.data.doctags);
-      else p.reject(new Error("failed"));
+      const m = e.data;
+      if (m.type === "download") return reportDownload?.(m.loaded, m.total);
+      // any error (stalled download, out of memory) drops the worker and the model it holds on the GPU
+      if (m.type === "error") return failAll();
+      const p = pending.get(m.id);
+      pending.delete(m.id);
+      p?.resolve(m.doctags);
     };
     worker.onerror = failAll;
     worker.onmessageerror = failAll;
@@ -118,11 +133,18 @@ async function pageImage(page: PdfPage): Promise<ImageData> {
   canvas.height = Math.floor(viewport.height);
   const ctx = canvas.getContext("2d")!;
   await page.render({ canvasContext: ctx, viewport }).promise;
-  return ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  canvas.width = canvas.height = 0; // free the 2048 px bitmap now, not at garbage collection
+  return image;
 }
 
-export async function readWithGranite(file: File, onPage: (n: number, of: number) => void): Promise<string> {
+export async function readWithGranite(
+  file: File,
+  onPage: (n: number, of: number) => void,
+  onDownload?: (loaded: number, total: number) => void,
+): Promise<string> {
   if (!(await hasWebGPU())) throw new Error("webgpu");
+  reportDownload = onDownload;
   const doc = await openPdf(file);
   try {
     const pages: string[] = [];

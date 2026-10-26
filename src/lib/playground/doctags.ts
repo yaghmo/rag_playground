@@ -39,6 +39,12 @@ function list(content: string, ordered: boolean): string {
     .join("\n");
 }
 
+/** A <caption> inside a table, picture or chart: its text, and the content without it. */
+function splitCaption(content: string): [string, string] {
+  const m = /<caption>([\s\S]*?)<\/caption>/.exec(content);
+  return m ? [stripTags(m[1]), content.replace(m[0], "")] : ["", content];
+}
+
 function block(tag: string, content: string): string {
   const header = /^section_header_level_(\d)$/.exec(tag);
   if (header) return `${"#".repeat(Math.min(Number(header[1]) + 1, 6))} ${stripTags(content)}`;
@@ -49,8 +55,10 @@ function block(tag: string, content: string): string {
     case "page_footer":
       return ""; // running headers and page numbers: noise for retrieval
     case "otsl":
-    case "table":
-      return table(content);
+    case "table": {
+      const [caption, rest] = splitCaption(content);
+      return [caption, table(rest)].filter(Boolean).join("\n\n");
+    }
     case "unordered_list":
       return list(content, false);
     case "ordered_list":
@@ -61,9 +69,8 @@ function block(tag: string, content: string): string {
       return `$$ ${stripTags(content)} $$`;
     case "picture":
     case "chart": {
-      const caption = /<caption>([\s\S]*?)<\/caption>/.exec(content);
-      const rest = content.replace(/<caption>[\s\S]*?<\/caption>/, "");
-      return [CELL.test(rest) ? table(rest) : "", caption ? stripTags(caption[1]) : ""].filter(Boolean).join("\n\n");
+      const [caption, rest] = splitCaption(content);
+      return [CELL.test(rest) ? table(rest) : "", caption].filter(Boolean).join("\n\n");
     }
     default:
       return stripTags(content); // text, paragraph, caption, footnote, and anything unknown

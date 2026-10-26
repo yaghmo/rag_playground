@@ -32,6 +32,11 @@ describe("doctagsToMarkdown", () => {
   it("separates blocks by blank lines, so the cutter sees them as units", () => {
     expect(md.split("\n\n")).toHaveLength(4);
   });
+  it("keeps a table's caption as a line above the table", () => {
+    expect(doctagsToMarkdown("<otsl><loc_1><caption><loc_2>Table 1. Sales</caption><ched>A<ched>B<nl><fcel>1<fcel>2<nl></otsl>")).toBe(
+      "Table 1. Sales\n\n| A | B |\n| --- | --- |\n| 1 | 2 |",
+    );
+  });
   it("gives an empty string for an empty input", () => {
     expect(doctagsToMarkdown("")).toBe("");
   });
