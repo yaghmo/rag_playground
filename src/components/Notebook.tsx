@@ -6,7 +6,7 @@ import { fill, type notebook } from "@/lib/notebook.content";
 import { Bm25 } from "@/lib/playground/bm25";
 import { createEmbedder, type Embedder } from "@/lib/playground/embedder";
 import { decodeF16Base64 } from "@/lib/playground/fp16";
-import { retrieve, Runner, stateOf, type LiveState } from "@/lib/playground/notebook";
+import { fitPassages, retrieve, Runner, stateOf, type LiveState } from "@/lib/playground/notebook";
 import { hasWebGPU, readPdf, readWithGranite } from "@/lib/playground/read";
 import type { Library, Settings, Size } from "@/lib/playground/types";
 import { NotebookSources } from "./NotebookSources";
@@ -36,7 +36,8 @@ type Doc =
 interface Ready { lib: Library; bm25: Bm25 }
 
 const SIZES: Size[] = [128, 256, 512];
-const MAX_PASSAGE = 4000; // api/answer.py's cap per passage
+// shortcut: api/_lib/http.py read_json refuses a body over 16,384 bytes; this leaves room, raise both together
+const MAX_BODY = 16_000;
 const DEFAULT: Settings = { size: 256, mode: "hybrid", plan: true, passages: 3 };
 
 function ready(chunks: Chunk[], vectors: Float32Array, size: Size): Ready {
@@ -99,6 +100,9 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
   const libs = useRef(new Map<string, { p: Promise<Ready>; signal?: AbortSignal }>());
   const turnId = useRef(0);
   const docId = useRef(0);
+  const current = useRef<Doc>({ kind: "sample" }); // the document on screen, for progress that outlives its run
+  // the planner reads only the question: planned once per document and question, not again on every switch
+  const plans = useRef(new Map<string, string[]>());
   const sampleReady = useMemo(() => ready(initial.chunks, decodeF16Base64(initial.vectors), initial.size), [initial]);
 
   const shownPage = (d: Doc, page: number) => (d.kind === "sample" ? reportPages[page - 1] ?? page : page);
@@ -123,7 +127,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     } else {
       const cs = d.cuts[rd]?.[size] ?? [];
       if (!modelReady) setStatus(c.embedder.loading);
-      p = embed(cs.map((x) => x.text), "passage", (n, of) => setStatus(fill(c.embedder.progress, { n, of })))
+      p = embed(cs.map((x) => x.text), "passage", (n, of) => { if (current.current === d) setStatus(fill(c.embedder.progress, { n, of })); })
         .then((vs) => {
           const flat = new Float32Array(vs.length * 384);
           vs.forEach((v, i) => flat.set(v, i * 384));
@@ -138,20 +142,24 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
   async function answer(q: Ask, st: Settings, d: Doc, r: Ready, signal: AbortSignal): Promise<Partial<Turn>> {
     let queries = [q.text];
     let planFailed = false;
-    if (st.plan) {
+    const planKey = `${d.kind === "sample" ? "sample" : d.id}|${q.text}`;
+    if (st.plan && plans.current.has(planKey)) queries = plans.current.get(planKey)!;
+    else if (st.plan) {
       setStep(c.ask.planning);
       const res = await post("/api/rewrite", { history: [], followUp: q.text }, signal, ownKey);
       const planned = Array.isArray(res.data.searches)
         ? (res.data.searches as { query?: unknown }[]).map((x) => String(x.query ?? "").trim()).filter(Boolean) : [];
-      if (res.status === 200 && planned.length) queries = planned;
+      if (res.status === 200 && planned.length) plans.current.set(planKey, (queries = planned));
       else planFailed = true;
     }
     setStep(c.ask.searching);
     const own = q.prepared && d.kind === "sample" ? decodeF16Base64(q.prepared.vector) : null;
     // a prepared question searches with its shipped numbers until the visitor has the search model
-    const savedVector = !!own && !modelReady && queries.some((x) => x !== q.text);
+    const keywords = st.mode === "keyword"; // BM25 alone: no numbers needed, so no 34 MB download
+    const savedVector = !keywords && !!own && !modelReady && queries.some((x) => x !== q.text);
     let vectors: Float32Array[];
-    if (own && (savedVector || queries.every((x) => x === q.text))) vectors = queries.map(() => own);
+    if (keywords) vectors = queries.map(() => new Float32Array(384));
+    else if (own && (savedVector || queries.every((x) => x === q.text))) vectors = queries.map(() => own);
     else {
       if (!modelReady) setStep(c.embedder.loading);
       vectors = await until(embed(queries, "query"), signal);
@@ -162,8 +170,8 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
       return { text: x.text, page: shownPage(d, x.page ?? 0), tokens: x.tokens, rank };
     });
     setStep(c.ask.answering);
-    // shortcut: an uploaded passage past 4,000 characters is sent cut; the cap is api/answer.py's, raise both together
-    const res = await post("/api/answer", { question: q.text, passages: passages.map((p) => ({ text: p.text.slice(0, MAX_PASSAGE), page: p.page })) }, signal, ownKey);
+    const sent = fitPassages(passages.map((p) => ({ text: p.text, page: p.page })), q.text, MAX_BODY);
+    const res = await post("/api/answer", { question: q.text, passages: sent }, signal, ownKey);
     const state = stateOf(res.status, typeof res.data.error === "string" ? res.data.error : undefined);
     const ok = state === "ok" && typeof res.data.answer === "string";
     return {
@@ -227,6 +235,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
   /** A new document: the questions about the old one no longer apply. */
   function open(d: Doc, rd: Reading) {
     last.current = null;
+    current.current = d;
     setTurns([]);
     setDoc(d);
     setReading(rd);
@@ -283,8 +292,8 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     const cuts = await runner.current.run(async (signal) => {
       const text = await readWithGranite(
         d.file,
-        (n, of) => setStatus(fill(c.granite.page, { n, of })),
-        (loaded, total) => setStatus(fill(c.granite.downloading, { n: Math.round(loaded / 1e6), of: Math.round(total / 1e6) })),
+        (n, of) => { if (!signal.aborted) setStatus(fill(c.granite.page, { n, of })); },
+        (loaded, total) => { if (!signal.aborted) setStatus(fill(c.granite.downloading, { n: Math.round(loaded / 1e6), of: Math.round(total / 1e6) })); },
       );
       signal.throwIfAborted();
       setStatus(c.file.cutting);
@@ -297,6 +306,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     const next: Doc = { ...d, cuts: { ...d.cuts, granite: cuts } };
     // same document, a second reading: the question stays and is asked again on the new passages
     if (d.cuts.browser) {
+      current.current = next;
       setDoc(next);
       setReading("granite");
       go(settings, "granite", next, last.current);

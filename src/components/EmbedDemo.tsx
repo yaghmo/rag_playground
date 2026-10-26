@@ -60,7 +60,7 @@ export function EmbedDemo({ labels, locale }: { labels: EmbedDemoLabels; locale:
         <details className={s.own}>
           <summary>{labels.ownKey}</summary>
           <label htmlFor="embed-key" className="visually-hidden">{labels.ownKey}</label>
-          <input id="embed-key" type="password" autoComplete="off" spellCheck={false} placeholder="AIza..." value={ownKey} onChange={(e) => setOwnKey(e.target.value)} />
+          <input id="embed-key" type="password" autoComplete="new-password" spellCheck={false} placeholder="AIza..." value={ownKey} onChange={(e) => setOwnKey(e.target.value)} />
           <p className={s.hint}>{labels.ownKeyHint}</p>
         </details>
         <p className={s.notice}>{labels.freeTier}</p>

@@ -152,7 +152,7 @@ export function NotebookChat({ c, locale, questions, turns, step, lastState, own
         <details ref={own} className={`${f.own} ${s.own}`}>
           <summary>{c.ask.ownKey}</summary>
           <label htmlFor="nb-key" className="visually-hidden">{c.ask.ownKey}</label>
-          <input id="nb-key" className={s.input} type="password" autoComplete="off" spellCheck={false} placeholder="AIza..."
+          <input id="nb-key" className={s.input} type="password" autoComplete="new-password" spellCheck={false} placeholder="AIza..."
             value={ownKey} onChange={(e) => onOwnKey(e.target.value)} />
           <p className={f.hint}>{c.ask.ownKeyHint}</p>
         </details>

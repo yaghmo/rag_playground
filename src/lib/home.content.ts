@@ -89,7 +89,7 @@ export const home: Record<Locale, HomeContent> = {
       },
     ],
     courseTitle: "The course",
-    courseIntro: "In the order a question travels. One lesson is out; the others follow, one at a time.",
+    courseIntro: "In the order a question travels, from the report it reads to the answer you check.",
     lines: {
       "what-is-rag": "Search first, then answer from what was found.",
       documents: "Turning a PDF into text without losing its tables.",
@@ -147,7 +147,7 @@ export const home: Record<Locale, HomeContent> = {
       },
     ],
     courseTitle: "Le cours",
-    courseIntro: "Dans l'ordre où voyage une question. Une leçon est en ligne ; les autres suivent, une à la fois.",
+    courseIntro: "Dans l'ordre où voyage une question, du rapport qu'elle lit à la réponse que vous vérifiez.",
     lines: {
       "what-is-rag": "Chercher d'abord, puis répondre avec ce qui a été trouvé.",
       documents: "Passer d'un PDF à du texte sans perdre ses tableaux.",

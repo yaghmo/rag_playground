@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Bm25 } from "./bm25";
-import { MSG_CLIENT, parseCitations, retrieve, Runner, stateOf } from "./notebook";
+import { fitPassages, MSG_CLIENT, parseCitations, retrieve, Runner, stateOf } from "./notebook";
 import type { Library, Settings } from "./types";
 
 const texts = ["apple pie", "banana split", "cherry tart", "apple tart"];
@@ -34,6 +34,32 @@ describe("stateOf", () => {
     expect(stateOf(403)).toBe("window");
     expect(stateOf(502)).toBe("failed");
     expect(stateOf(503)).toBe("unavailable");
+    expect(stateOf(400)).toBe("tooLong");
+    expect(stateOf(0)).toBe("offline");
+  });
+});
+
+describe("fitPassages", () => {
+  const bytes = (question: string, passages: { text: string; page: number | null }[]) =>
+    new TextEncoder().encode(JSON.stringify({ question, passages })).length;
+
+  it("leaves passages that fit as they are", () => {
+    const ps = [{ text: "short", page: 4 }, { text: "also short", page: 12 }];
+    expect(fitPassages(ps, "q?", 16_000)).toEqual(ps);
+  });
+
+  it("caps each passage at 4,000 characters", () => {
+    expect(fitPassages([{ text: "a".repeat(5000), page: 1 }], "q", 16_000)[0].text).toHaveLength(4000);
+  });
+
+  it("cuts the longest first until the body fits, keeping every passage", () => {
+    const ps = [{ text: "é".repeat(4000), page: 1 }, { text: "€".repeat(4000), page: 2 }, { text: "x".repeat(100), page: 3 }];
+    const out = fitPassages(ps, "Which segment grew most?", 16_000);
+    expect(bytes("Which segment grew most?", out)).toBeLessThanOrEqual(16_000);
+    expect(out).toHaveLength(3);
+    expect(out.map((p) => p.page)).toEqual([1, 2, 3]);
+    expect(out[2].text).toBe("x".repeat(100)); // the short one is untouched
+    for (const p of out) expect(p.text.length).toBeGreaterThan(0);
   });
 });
 

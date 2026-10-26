@@ -59,7 +59,7 @@ export function RewriteDemo({ labels, freeTier }: { labels: RewriteDemoLabels; f
         <details className={f.own}>
           <summary>{labels.ownKey}</summary>
           <label htmlFor="rewrite-key" className="visually-hidden">{labels.ownKey}</label>
-          <input id="rewrite-key" type="password" autoComplete="off" spellCheck={false} placeholder="AIza..." value={ownKey} onChange={(e) => setOwnKey(e.target.value)} />
+          <input id="rewrite-key" type="password" autoComplete="new-password" spellCheck={false} placeholder="AIza..." value={ownKey} onChange={(e) => setOwnKey(e.target.value)} />
           <p className={f.hint}>{labels.ownKeyHint}</p>
         </details>
         <p className={f.notice}>{freeTier}</p>

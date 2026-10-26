@@ -5,13 +5,15 @@ import type { Library, Settings } from "./types";
 /** `MSG_CLIENT` from `api/_lib/http.py`: the 429 that means this visitor, not the site, is out of runs. */
 export const MSG_CLIENT = "You used today's free runs. Try again tomorrow, or use your own key.";
 
-export type LiveState = "ok" | "capped" | "window" | "client" | "failed" | "unavailable";
+export type LiveState = "ok" | "capped" | "window" | "client" | "failed" | "unavailable" | "tooLong" | "offline";
 
 export function stateOf(status: number, error?: string): LiveState {
   if (status === 200) return "ok";
   if (status === 429) return error === MSG_CLIENT ? "client" : "capped";
   if (status === 403) return "window";
   if (status === 502) return "failed";
+  if (status === 400) return "tooLong"; // the passages sent: the page checks everything else before it asks
+  if (status === 0) return "offline"; // the request never reached the site
   return "unavailable"; // 503, and any status the API does not send
 }
 
@@ -62,4 +64,24 @@ export class Runner {
       throw e;
     }
   }
+}
+
+const MAX_PASSAGE = 4000; // api/answer.py MAX_PASSAGE, in characters
+
+/**
+ * The passages trimmed so the /api/answer body fits `maxBytes` of UTF-8: each capped at 4,000 characters, then the
+ * longest cut first, every passage keeping at least one character. Order and pages are kept.
+ */
+export function fitPassages<P extends { text: string; page: number | null }>(passages: P[], question: string, maxBytes: number): P[] {
+  const enc = new TextEncoder();
+  const size = (ps: P[]) => enc.encode(JSON.stringify({ question, passages: ps })).length;
+  const out = passages.map((p) => ({ ...p, text: p.text.slice(0, MAX_PASSAGE) }));
+  for (let over = size(out) - maxBytes; over > 0; over = size(out) - maxBytes) {
+    const i = out.reduce((best, p, j) => (enc.encode(p.text).length > enc.encode(out[best].text).length ? j : best), 0);
+    const t = out[i].text;
+    if (t.length <= 1) break; // nothing left to cut: the question alone is too long, and the server will say so
+    // a character is 1 to 6 bytes in the JSON (an escape at most): cutting over/6 never cuts more than needed
+    out[i] = { ...out[i], text: t.slice(0, Math.max(1, t.length - Math.max(1, Math.ceil(over / 6)))) };
+  }
+  return out;
 }

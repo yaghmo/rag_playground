@@ -83,6 +83,8 @@ const en = {
     client: "You used today's free runs. Try again tomorrow, or use your own key.",
     failed: "Gemini did not answer.",
     unavailable: "The free demo is not available right now. Your own key still works.",
+    tooLong: "These passages are too long to send. Try fewer or smaller passages.",
+    offline: "The site could not be reached. Check your connection and try again.",
   },
   turn: {
     you: "You",
@@ -107,7 +109,7 @@ const en = {
   teamQuestion: "Which of our own documents would we test first, on questions whose answers we already know?",
   engIntro: "What runs where.",
   eng: [
-    "Reading: your PDF is read by pdfjs-dist@6.4.299 in your browser. The AMD report's Browser reading was made offline with pypdfium2, standing in for pdf.js; the two join text runs differently, and pypdfium2 reads the 10-K's apostrophe as a replacement character.",
+    "Reading: your PDF is read by pdfjs-dist@6.4.299 in your browser. The AMD report's Browser reading was made offline with pypdfium2, standing in for pdf.js; the two join text runs differently.",
     "Cutting: /api/chunk runs the lab's own chunker and token count, page by page, at 128, 256 and 512 tokens. A passage can run a few tokens past its size: one Docling passage at 256 holds 261.",
     "Search model: Xenova/bge-small-en-v1.5 (384 numbers, quantized ONNX, 34,014,426 bytes) through @huggingface/transformers@4.3.1 in a worker. Questions get the prefix “Represent this sentence for searching relevant passages: ”, passages do not.",
     "Both: reciprocal rank fusion, 1/(60+rank) for the meaning list plus 0.1/(60+rank) for BM25 (k1 1.2, b 0.75), over 20 candidates. With the plan on, each planned search runs on its own and the lists are merged in turn, as the lab's planner does.",
@@ -193,6 +195,8 @@ const fr: typeof en = {
     client: "Vous avez utilisé vos essais gratuits du jour. Réessayez demain, ou utilisez votre propre clé.",
     failed: "Gemini n'a pas répondu.",
     unavailable: "La démo gratuite n'est pas disponible pour le moment. Votre propre clé fonctionne toujours.",
+    tooLong: "Ces passages sont trop longs pour être envoyés. Essayez moins de passages, ou des passages plus courts.",
+    offline: "Le site n'a pas pu être joint. Vérifiez votre connexion et réessayez.",
   },
   turn: {
     you: "Vous",
@@ -217,7 +221,7 @@ const fr: typeof en = {
   teamQuestion: "Lesquels de nos propres documents testerions-nous d'abord, sur des questions dont nous connaissons déjà la réponse ?",
   engIntro: "Ce qui tourne où.",
   eng: [
-    "Lecture : votre PDF est lu par pdfjs-dist@6.4.299 dans votre navigateur. La lecture Navigateur du rapport d'AMD a été faite hors ligne avec pypdfium2, à la place de pdf.js ; les deux joignent les morceaux de texte différemment, et pypdfium2 lit l'apostrophe du 10-K comme un caractère de remplacement.",
+    "Lecture : votre PDF est lu par pdfjs-dist@6.4.299 dans votre navigateur. La lecture Navigateur du rapport d'AMD a été faite hors ligne avec pypdfium2, à la place de pdf.js ; les deux joignent les morceaux de texte différemment.",
     "Découpage : /api/chunk lance le découpeur et le compte de tokens du labo, page par page, à 128, 256 et 512 tokens. Un passage peut dépasser sa taille de quelques tokens : un passage Docling à 256 en compte 261.",
     "Modèle de recherche : Xenova/bge-small-en-v1.5 (384 nombres, ONNX quantifié, 34 014 426 octets) via @huggingface/transformers@4.3.1 dans un worker. Les questions reçoivent le préfixe “Represent this sentence for searching relevant passages: ”, pas les passages.",
     "Les deux : fusion par rang réciproque, 1/(60+rang) pour la liste par le sens plus 0,1/(60+rang) pour BM25 (k1 1,2, b 0,75), sur 20 candidats. Avec le plan, chaque recherche planifiée tourne seule et les listes sont fusionnées à tour de rôle, comme le fait le planificateur du labo.",
