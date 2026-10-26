@@ -13,6 +13,7 @@ from .quota import pacific_date
 
 logger = logging.getLogger("api")
 TRAIL_DAYS = 30
+TRAIL_MAX_ENTRIES = 50_000  # per day: sustained spam cannot fill Redis
 
 
 def _ttl_days() -> int:
@@ -55,6 +56,7 @@ def record(store, headers: dict, function: str, status: int, source: str | None,
         day = f"trail:{pacific_date(now)}"
         store.rpush(day, json.dumps(entry(headers, function, status, source, chars, now)))
         store.expire(day, _ttl_days() * 86400)  # every push: a failed first expire is repaired by the next entry
+        store.ltrim(day, -TRAIL_MAX_ENTRIES, -1)
     except Exception as e:  # never the message: it could carry text
         logger.error("trail write failed: %s", type(e).__name__)
 

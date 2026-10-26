@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "api"))
 
 
 class FakeStore:
-    """In-memory stand-in for the Upstash client: incr, expire, get, rpush, lrange."""
+    """In-memory stand-in for the Upstash client: incr, expire, get, rpush, lrange, ltrim."""
 
     def __init__(self):
         self.data: dict[str, int] = {}
@@ -31,6 +31,10 @@ class FakeStore:
     def lrange(self, key, start, end):
         items = self.lists.get(key, [])
         return items[start:] if end == -1 else items[start:end + 1]
+
+    def ltrim(self, key, start, end):
+        items = self.lists.get(key, [])
+        self.lists[key] = items[start:] if end == -1 else items[start:end + 1]
 
 
 @pytest.fixture(autouse=True)
