@@ -6,8 +6,9 @@ import { explorer } from "@/lib/explorer.content";
 import { checkGrid } from "@/lib/explorer/grid";
 import type { Grid, QuestionFile } from "@/lib/explorer/types";
 import { LessonLayout } from "@/components/LessonLayout";
-import { Compare, ForEngineers } from "@/components/blocks";
+import { Compare, Diagram, ForEngineers } from "@/components/blocks";
 import { Explorer } from "@/components/Explorer";
+import { RouteDiagram } from "@/components/RouteDiagram";
 
 type Params = { params: Promise<{ lang: Locale }> };
 
@@ -31,7 +32,9 @@ export default async function PlaygroundLesson({ params }: Params) {
     return [`${c.options.size[String(size) as "128"]}, ${c.options.name[name].toLowerCase()}`, n(chunks), mb(chunks, 384), mb(grid.chunks[`${size}|${name}|base`] ?? chunks, 768)];
   }));
   const toc = [
+    { id: "route", label: c.toc.route },
     { id: "explorer", label: c.toc.explorer },
+    { id: "elsewhere", label: c.toc.elsewhere },
     { id: "read", label: c.toc.read },
     { id: "store", label: c.toc.store },
     { id: "eng", label: c.toc.eng },
@@ -39,9 +42,18 @@ export default async function PlaygroundLesson({ params }: Params) {
 
   return (
     <LessonLayout locale={lang} slug="playground" lead={c.idea} toc={toc}>
+      <h2 id="route">{c.route.title}</h2>
+      <Diagram caption={c.route.caption}>
+        <RouteDiagram labels={c.route.stages} title={c.route.aria} play={c.route.play} replay={c.route.replay} />
+      </Diagram>
+
       <h2 id="explorer">{c.explorerTitle}</h2>
       <noscript><p className="note">{c.noScript}</p></noscript>
       <Explorer locale={lang} grid={grid} labels={c} initialQuestion={first} />
+
+      <h2 id="elsewhere">{c.elsewhere.title}</h2>
+      <p>{c.elsewhere.intro}</p>
+      <Compare caption={c.elsewhere.caption} columns={c.elsewhere.columns} rows={c.elsewhere.rows} />
 
       <h2 id="read">{c.readTitle}</h2>
       <ul>{c.read.map((l) => <li key={l}>{l}</li>)}</ul>

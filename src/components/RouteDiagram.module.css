@@ -1,0 +1,22 @@
+.route { display: grid; gap: var(--space-2); justify-items: start; }
+
+/* the stage a token is at; a wash under the label, the label stays ink */
+.glow { fill: var(--acc-bg); }
+
+/* blueprint tokens: pencil-blue outlines on white, filled only where something is chosen */
+.tokens { fill: var(--sheet); stroke: var(--acc); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.tokens [data-t] { transform-box: fill-box; transform-origin: center; }
+.line { fill: none; }
+.ink { fill: var(--acc); stroke: none; }
+.wash { fill: var(--acc-bg); }
+
+.lookup { fill: none; stroke: var(--acc); stroke-width: 2.5; stroke-dasharray: 5 4; }
+
+.play {
+  font: inherit; font-weight: 600; color: var(--sheet); background: var(--acc); border: 0; border-radius: var(--radius);
+  padding: 0.625rem 1.125rem; min-height: 44px; cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.play:hover { background: var(--acc-ink); transform: translateY(-2px); }
+.play:active { transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) { .play { transition: none; } .play:hover { transform: none; } }

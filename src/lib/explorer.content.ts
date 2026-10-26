@@ -2,7 +2,8 @@ import type { Locale } from "./i18n/t";
 
 /**
  * Copy for lesson 9, the explorer. Every figure on the page is read from public/explorer/ (the playground grid run
- * and the answers runs); the copy holds no number of its own beyond the settings' names.
+ * and the answers runs); the copy holds no number of its own beyond the settings' names, except `elsewhere`, whose
+ * figures are copied from the lab's FINDINGS and RESULTS (rows named beside it).
  * Placeholders: {n} a count, {d} a difference, {mb} megabytes, {r} a rank, {run} a run's date, {list} switches.
  */
 const en = {
@@ -43,7 +44,7 @@ const en = {
   notMeasured: "No answer run for this setting. The nearest one that has, {list}: {n} of 150.",
   useNearest: "Switch to it",
   unused: {
-    embedder: "Keyword search does not use the embedder. The two indexes were built separately and cut a few passages differently, so the count can move by one or two.",
+    embedder: "Keyword search does not use the embedder, but each embedder has its own copy of the index. The copies can cut a few passages differently, or put two near-equal passages the other way round, so the count can move by one or two.",
     reorder: "The page type rule looks for the statement the plan names. With the plan off it has nothing to look for, so the page type part changes nothing.",
   },
   dotsLabel: "The 150 questions",
@@ -85,7 +86,34 @@ const en = {
     "The grid ran every setting again, then checked itself: every setting an earlier run had measured gave the same count, question by question.",
     "Answers: Qwen3-8B (Q4), 512 output tokens, thinking off unless the switch is on. Answer runs exist only on the 256-token cut with the name, the small embedder and hybrid search.",
   ],
-  toc: { explorer: "The pipeline, switch by switch", read: "How to read it", store: "What each cut stores", eng: "For engineers" },
+  route: {
+    title: "The whole route",
+    caption: "One report, then one question, through every stage of the course. A drawing, not a run: the shapes stand for a page, its passages and their numbers.",
+    aria: "The route. A report is read, cut into passages, turned into numbers and stored. A question is planned, searched against the store, reordered, and the first passages go to the model, which answers.",
+    play: "Play the route",
+    replay: "Play again",
+    stages: {
+      read: ["Read", "PDF to text"], cut: ["Cut", "into passages"], embed: ["Embed", "text to numbers"], store: ["Store", "the index"],
+      question: ["Question", "as typed"], plan: ["Plan", "rewrite it"], search: ["Search", "20 candidates"],
+      reorder: ["Reorder", "best first"], send: ["Send", "the first few"], answer: ["Answer", "with sources"],
+    } as Record<string, [string, string]>,
+  },
+  // each row from the lab's FINDINGS (rows 1, 4, 6, 8, 10, 11, 23, 24, 31) and RESULTS; FinanceBench page shares as counts of 150
+  elsewhere: {
+    title: "Does it hold elsewhere?",
+    intro: "The explorer runs on one test. These are the same choices measured on a second one.",
+    columns: ["Choice", "On FinanceBench", "On another test", "Verdict"],
+    rows: [
+      ["Both searches, not meaning alone (lesson 4)", "Right page in the 5 sent: 88 to 93 of 150", "FiQA 0.388 to 0.383, SciFact 0.717 to 0.718", "About the same elsewhere"],
+      ["Base embedder, not small (lesson 3)", "Right page in the top 10: 71 to 81 of 150", "SciFact 0.718 to 0.748", "Holds, smaller gain"],
+      ["The plan rewrites the question (lesson 5)", "Right page in the top 10: 71 to 113 of 150", "MTRAG conversations 0.297 to 0.372", "Holds"],
+      ["The plan adds search hints (lesson 5)", "Right page in the top 10: 71 to 81 of 150", "MTRAG conversations 0.372 to 0.340", "Doesn't hold"],
+      ["The reranker (lesson 6)", "Right page first: 34 to 45 of 150", "FiQA 0.383 to 0.416, SciFact 0.718 to 0.742; TAT-DQA right page first: 56 to 61 of 137", "Holds"],
+      ["The page type rule (lesson 6)", "Right page first: 34 to 63 of 150", "TAT-DQA right page first: 56 to 47 of 137", "Doesn't hold"],
+    ],
+    caption: "Each row is before and after on the same test, never one test against another. FinanceBench: 150 questions over 84 annual reports. FiQA: finance forum questions. SciFact: science claims. MTRAG: questions inside conversations. TAT-DQA: 137 questions over 28 other annual reports. FiQA, SciFact and MTRAG give nDCG@10, from 0 to 1: how high the right documents rank.",
+  },
+  toc: { route: "The whole route", explorer: "The pipeline, switch by switch", elsewhere: "Does it hold elsewhere?", read: "How to read it", store: "What each cut stores", eng: "For engineers" },
 };
 
 const fr: typeof en = {
@@ -126,7 +154,7 @@ const fr: typeof en = {
   notMeasured: "Aucune réponse mesurée pour ce réglage. Le plus proche qui en a, {list} : {n} sur 150.",
   useNearest: "Passer à celui-ci",
   unused: {
-    embedder: "La recherche par mots n'utilise pas le modèle de vecteurs. Les deux index ont été construits à part et découpent quelques passages autrement : le compte peut bouger d'un ou deux.",
+    embedder: "La recherche par mots n'utilise pas le modèle de vecteurs, mais chaque modèle a sa propre copie de l'index. Les copies peuvent découper quelques passages autrement, ou classer dans l'autre sens deux passages presque à égalité : le compte peut bouger d'un ou deux.",
     reorder: "La règle du type de page cherche l'état financier que le plan nomme. Sans plan, elle n'a rien à chercher : la partie type de page ne change rien.",
   },
   dotsLabel: "Les 150 questions",
@@ -168,7 +196,33 @@ const fr: typeof en = {
     "La grille a relancé chaque réglage, puis s'est vérifiée : chaque réglage déjà mesuré par un run précédent a donné le même compte, question par question.",
     "Réponses : Qwen3-8B (Q4), 512 tokens de sortie, sans réflexion sauf si le réglage est activé. Les réponses n'existent que pour le découpage de 256 tokens avec le nom, le petit modèle et la recherche hybride.",
   ],
-  toc: { explorer: "La chaîne, réglage par réglage", read: "Comment le lire", store: "Ce que chaque découpage stocke", eng: "Pour les ingénieurs" },
+  route: {
+    title: "Le trajet complet",
+    caption: "Un rapport, puis une question, à travers toutes les étapes du cours. Un dessin, pas un run : les formes représentent une page, ses passages et leurs nombres.",
+    aria: "Le trajet. Un rapport est lu, découpé en passages, changé en nombres et stocké. Une question est planifiée, cherchée dans l'index, réordonnée, et les premiers passages vont au modèle, qui répond.",
+    play: "Lancer le trajet",
+    replay: "Rejouer",
+    stages: {
+      read: ["Lire", "PDF en texte"], cut: ["Découper", "en passages"], embed: ["Vectoriser", "texte en nombres"], store: ["Stocker", "l'index"],
+      question: ["Question", "telle quelle"], plan: ["Planifier", "la réécrire"], search: ["Chercher", "20 candidats"],
+      reorder: ["Réordonner", "par pertinence"], send: ["Envoyer", "les premiers"], answer: ["Répondre", "avec ses sources"],
+    },
+  },
+  elsewhere: {
+    title: "Est-ce vrai ailleurs ?",
+    intro: "L'explorateur repose sur un seul test. Voici les mêmes choix mesurés sur un deuxième.",
+    columns: ["Choix", "Sur FinanceBench", "Sur un autre test", "Verdict"],
+    rows: [
+      ["Les deux recherches, pas le sens seul (leçon 4)", "Bonne page parmi les 5 envoyés : 88 à 93 sur 150", "FiQA 0,388 à 0,383, SciFact 0,717 à 0,718", "À peu près pareil ailleurs"],
+      ["Le modèle moyen, pas le petit (leçon 3)", "Bonne page dans les 10 premiers : 71 à 81 sur 150", "SciFact 0,718 à 0,748", "Tient, gain plus petit"],
+      ["Le plan réécrit la question (leçon 5)", "Bonne page dans les 10 premiers : 71 à 113 sur 150", "MTRAG, conversations : 0,297 à 0,372", "Tient"],
+      ["Le plan ajoute des indices de recherche (leçon 5)", "Bonne page dans les 10 premiers : 71 à 81 sur 150", "MTRAG, conversations : 0,372 à 0,340", "Ne tient pas"],
+      ["Le reranker (leçon 6)", "Bonne page en premier : 34 à 45 sur 150", "FiQA 0,383 à 0,416, SciFact 0,718 à 0,742 ; TAT-DQA, bonne page en premier : 56 à 61 sur 137", "Tient"],
+      ["La règle du type de page (leçon 6)", "Bonne page en premier : 34 à 63 sur 150", "TAT-DQA, bonne page en premier : 56 à 47 sur 137", "Ne tient pas"],
+    ],
+    caption: "Chaque ligne compare avant et après sur le même test, jamais un test contre un autre. FinanceBench : 150 questions sur 84 rapports annuels. FiQA : des questions d'un forum de finance. SciFact : des affirmations scientifiques. MTRAG : des questions au fil de conversations. TAT-DQA : 137 questions sur 28 autres rapports annuels. FiQA, SciFact et MTRAG donnent le nDCG@10, de 0 à 1 : à quelle hauteur les bons documents sont classés.",
+  },
+  toc: { route: "Le trajet complet", explorer: "La chaîne, réglage par réglage", elsewhere: "Est-ce vrai ailleurs ?", read: "Comment le lire", store: "Ce que chaque découpage stocke", eng: "Pour les ingénieurs" },
 };
 
 export const explorer: Record<Locale, typeof en> = { en, fr };

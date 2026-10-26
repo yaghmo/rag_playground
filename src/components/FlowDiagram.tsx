@@ -12,14 +12,9 @@ export interface FlowEdge { step: number; dashed?: boolean }
 
 const H = 60;
 
-function Drawing({ layout, labels, edges, hot, title, className }: {
-  layout: FlowLayout; labels: Record<string, [string, string]>; edges: FlowEdge[]; hot?: string; title: string; className: string;
-}) {
-  const id = `arrow-${layout.view[0]}-${layout.view[1]}`;
-  const ref = useRef<SVGSVGElement>(null);
-
-  // a label wider than its box is squeezed to fit; measured once the font has loaded and each time the drawing
-  // shows (the wide and tall drawings swap with display: none, which measures as zero)
+/** A `text[data-fit]` wider than its box is squeezed to fit; measured once the font has loaded and each time the
+ * drawing shows (the wide and tall drawings swap with display: none, which measures as zero). */
+export function useFitText(ref: React.RefObject<SVGSVGElement | null>) {
   useEffect(() => {
     const svg = ref.current;
     if (!svg) return;
@@ -33,7 +28,15 @@ function Drawing({ layout, labels, edges, hot, title, className }: {
     watch.observe(svg);
     document.fonts.ready.then(fit);
     return () => watch.disconnect();
-  }, []);
+  }, [ref]);
+}
+
+function Drawing({ layout, labels, edges, hot, title, className }: {
+  layout: FlowLayout; labels: Record<string, [string, string]>; edges: FlowEdge[]; hot?: string; title: string; className: string;
+}) {
+  const id = `arrow-${layout.view[0]}-${layout.view[1]}`;
+  const ref = useRef<SVGSVGElement>(null);
+  useFitText(ref);
 
   return (
     <svg ref={ref} viewBox={`0 0 ${layout.view[0]} ${layout.view[1]}`} role="img" aria-label={title} className={`${s.svg} ${className}`}>
