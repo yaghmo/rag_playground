@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "functions": {
+    "api/answer.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{tests/**,src/**,public/**,node_modules/**,.next/**,dist/**,docs/**,graphify-out/**}"
+    },
     "api/**/*.py": {
       "excludeFiles": "{tests/**,src/**,public/**,node_modules/**,.next/**,dist/**,docs/**,graphify-out/**}"
     }

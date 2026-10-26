@@ -32,11 +32,14 @@ def complete(api_key: str, prompt: str, model: str, schema: dict) -> str:
     return result.text or ""
 
 
+ANSWER_TIMEOUT_MS = 45_000  # an answer over 5 passages can take Gemini more than 15 s; api/answer.py has maxDuration 60
+
+
 def answer(api_key: str, prompt: str, model: str) -> str:
     """One plain-text generation (no schema): temperature 0, no retries, a capped answer."""
     if not api_key or not api_key.strip():
         raise ValueError("no API key")
-    client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=GEN_TIMEOUT_MS))
+    client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=ANSWER_TIMEOUT_MS))
     result = client.models.generate_content(
         model=model, contents=prompt, config=types.GenerateContentConfig(
             temperature=0, max_output_tokens=1024,
