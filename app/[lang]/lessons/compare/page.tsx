@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title: `${t(lang, "lesson.compare")} · ${t(lang, "site.title")}`, description: explorer[lang].description };
 }
 
-export default async function PlaygroundLesson({ params }: Params) {
+export default async function CompareLesson({ params }: Params) {
   const { lang } = await params;
   const c = explorer[lang];
   const n = (x: number) => new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(x);
