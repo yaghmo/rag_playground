@@ -9,9 +9,9 @@ describe("privacy page", () => {
 
   for (const lang of ["en", "fr"] as const) {
     const all = JSON.stringify(privacy[lang]);
-    it(`${lang}: gives the contact, the 30 days, and names Vercel and Google`, () => {
+    it(`${lang}: gives the contact, the 31 days, and names Vercel and Google`, () => {
       expect(all).toContain("yaghmo.belmir@gmail.com");
-      expect(all).toContain("30");
+      expect(all).toContain("31");
       expect(all).toContain("Vercel");
       expect(all).toContain("Google");
     });
@@ -23,4 +23,9 @@ describe("privacy page", () => {
       }
     });
   }
+
+  it("fr: no plain space before : ; ? or !", () => {
+    const strings = (v: unknown): string[] => (typeof v === "string" ? [v] : Object.values(v as object).flatMap(strings));
+    for (const s of strings(privacy.fr)) expect(s).not.toMatch(/ [:;?!]/);
+  });
 });

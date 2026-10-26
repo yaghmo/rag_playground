@@ -12,7 +12,7 @@ export interface PrivacyCopy {
   contact: Section;
 }
 
-/** The privacy page. What it says must match api/_lib: the hashed address, the trail's fields, 30 days, the counters. */
+/** The privacy page. What it says must match api/_lib: the hashed address, the trail's fields, 31 days, the counters. */
 const en: PrivacyCopy = {
   title: "Privacy",
   description: "What this course site keeps when you run a live demo, why, and for how long.",
@@ -20,23 +20,23 @@ const en: PrivacyCopy = {
   logged: {
     title: "What I keep",
     text: [
-      "Each time you run a live demo, I write one line in a security log: the time, which demo, whether it worked, your country, your browser family (Chrome, Edge, Firefox, Safari or other), whether you are on a phone, tablet or desktop, whether the site's key or your own key was used, and how many characters you sent.",
-      "Your address is kept only as a hash, a scrambled code that cannot be turned back into the address. The same hash counts your free runs for the day.",
+      "Each time you run a live demo, I write one line in a security log: the time, which demo, whether it worked, your country, your browser family (Chrome, Edge, Firefox, Safari or other), whether you are on a phone, tablet or desktop, whether the site's key or your own key was used, and the size of what you sent.",
+      "Your address is kept only as a hash, a scrambled code that cannot be turned back into the address. The same hash counts your free runs for the day, a day in Pacific time.",
       "I keep the log for security: to spot abuse of the free demos. Only I read it, with a script on my own computer.",
     ],
   },
   never: {
     title: "What I never keep",
     text: [
-      "Never your text, your file, your question, the answer or your key. Only the number of characters you sent.",
+      "Never your text, your file, your question, the answer or your key. Only the size of what you sent.",
       "No cookie, no tracking, and nothing about you stored in your browser.",
     ],
   },
   howLong: {
     title: "For how long",
     text: [
-      "Each line of the log is deleted after 30 days.",
-      "Your daily counter is deleted a little after the day ends.",
+      "Each line of the log is deleted within 31 days.",
+      "Your daily counter is deleted one hour after midnight in Pacific time, around 9 a.m. in Paris.",
     ],
   },
   others: {
@@ -59,35 +59,35 @@ const fr: typeof en = {
   logged: {
     title: "Ce que je garde",
     text: [
-      "Chaque fois que vous lancez une démo en direct, j'écris une ligne dans un journal de sécurité : l'heure, la démo, si elle a marché, votre pays, la famille de votre navigateur (Chrome, Edge, Firefox, Safari ou autre), si vous êtes sur un téléphone, une tablette ou un ordinateur, si la clé du site ou votre propre clé a servi, et le nombre de caractères envoyés.",
-      "Votre adresse n'est gardée que sous forme d'empreinte, un code brouillé qu'on ne peut pas retransformer en adresse. La même empreinte compte vos essais gratuits du jour.",
-      "Je garde ce journal pour la sécurité : repérer les abus des démos gratuites. Seul moi le lis, avec un script sur mon propre ordinateur.",
+      "Chaque fois que vous lancez une démo en direct, j'écris une ligne dans un journal de sécurité : l'heure, la démo, si elle a marché, votre pays, la famille de votre navigateur (Chrome, Edge, Firefox, Safari ou autre), si vous êtes sur un téléphone, une tablette ou un ordinateur, si la clé du site ou votre propre clé a servi, et la taille de ce que vous envoyez.",
+      "Votre adresse n'est gardée que sous forme d'empreinte, un code brouillé qu'on ne peut pas retransformer en adresse. La même empreinte compte vos essais gratuits du jour, un jour de l'heure du Pacifique.",
+      "Je garde ce journal pour la sécurité : repérer les abus des démos gratuites. Je suis le seul à le lire, avec un script sur mon propre ordinateur.",
     ],
   },
   never: {
     title: "Ce que je ne garde jamais",
     text: [
-      "Jamais votre texte, votre fichier, votre question, la réponse ou votre clé. Seulement le nombre de caractères envoyés.",
+      "Jamais votre texte, votre fichier, votre question, la réponse ou votre clé. Seulement la taille de ce que vous envoyez.",
       "Aucun cookie, aucun suivi, et rien sur vous n'est stocké dans votre navigateur.",
     ],
   },
   howLong: {
     title: "Combien de temps",
     text: [
-      "Chaque ligne du journal est effacée au bout de 30 jours.",
-      "Votre compteur du jour est effacé un peu après la fin de la journée.",
+      "Chaque ligne du journal est effacée sous 31 jours.",
+      "Votre compteur du jour est effacé une heure après minuit, heure du Pacifique, vers 9 h à Paris.",
     ],
   },
   others: {
     title: "Ce que je ne contrôle pas",
     text: [
-      "Les démos gratuites tournent sur les clés Gemini du site. L'offre gratuite de Google peut utiliser ce qui est envoyé pour améliorer ses produits : ne collez rien de privé.",
+      "Les démos gratuites tournent sur les clés Gemini du site. L'offre gratuite de Google peut utiliser ce qui est envoyé pour améliorer ses produits : ne collez rien de privé.",
       "Vercel, qui héberge le site, garde ses propres journaux de requêtes, avec les adresses, selon son offre. Ni l'un ni l'autre ne dépend de moi.",
     ],
   },
   contact: {
     title: "Contact",
-    text: ["Une question sur cette page ? Écrivez à yaghmo.belmir@gmail.com."],
+    text: ["Une question sur cette page ? Écrivez à yaghmo.belmir@gmail.com."],
   },
 };
 
