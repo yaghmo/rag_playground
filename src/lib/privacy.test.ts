@@ -24,6 +24,10 @@ describe("privacy page", () => {
     });
   }
 
+  it("does not claim the address cannot be recovered", () => {
+    for (const lang of ["en", "fr"] as const) expect(JSON.stringify(privacy[lang])).not.toMatch(/turned back|retransformer/);
+  });
+
   it("fr: no plain space before : ; ? or !", () => {
     const strings = (v: unknown): string[] => (typeof v === "string" ? [v] : Object.values(v as object).flatMap(strings));
     for (const s of strings(privacy.fr)) expect(s).not.toMatch(/ [:;?!]/);
