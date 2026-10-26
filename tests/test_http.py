@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 
 from conftest import FakeStore
-from _lib.http import Refused, client_of, header, pool_from_env, take_key
+from _lib.http import MSG_UNAVAILABLE, MissingSecret, Refused, client_id, client_of, header, pool_from_env, take_key
 from _lib.quota import KeyPool
 
 DAY = date(2026, 10, 24)
@@ -18,6 +18,21 @@ def test_client_is_the_first_forwarded_hop():
     assert client_of({"X-Forwarded-For": "1.2.3.4, 10.0.0.1"}) == "1.2.3.4"
     assert client_of({}) == "unknown"
     assert client_of({"x-forwarded-for": " "}) == "unknown"
+
+
+def test_client_id_is_a_keyed_hash_of_the_address():
+    h = {"x-forwarded-for": "1.2.3.4"}
+    cid = client_id(h, "s")
+    assert len(cid) == 16 and int(cid, 16) >= 0
+    assert cid != client_id(h, "t")
+    assert "1.2.3.4" not in cid
+    assert cid == client_id({"X-Forwarded-For": "1.2.3.4, 10.0.0.1"}, "s")
+    assert client_id({}, "s") == client_id({"x-forwarded-for": "unknown"}, "s")
+
+
+def test_client_id_needs_a_secret():
+    with pytest.raises(MissingSecret):
+        client_id({"x-forwarded-for": "1.2.3.4"}, "")
 
 
 def test_named_pool_keeps_its_own_counters():
@@ -50,3 +65,21 @@ def test_pool_from_env_is_none_without_redis(monkeypatch):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("GEMINI_API_KEY", "k")
     assert pool_from_env("gen", "REWRITE_DAILY_CAP_PER_KEY", 100) is None
+
+
+def test_take_key_without_the_hash_secret_refuses_site_keys_but_not_own_keys(monkeypatch, caplog):
+    monkeypatch.delenv("CLIENT_HASH_SECRET", raising=False)
+    pool = KeyPool(FakeStore(), ["site"], 5, None, today=lambda: DAY)
+    with caplog.at_level("ERROR", logger="api"), pytest.raises(Refused) as e:
+        take_key({"x-forwarded-for": "1.2.3.4"}, pool, 30)
+    assert (e.value.status, e.value.payload) == (503, {"error": MSG_UNAVAILABLE})
+    assert "CLIENT_HASH_SECRET is not set" in caplog.text
+    assert pool.store.data == {}
+    assert take_key({"X-Gemini-Key": "mine"}, pool, 30) == ("mine", "own")
+
+
+def test_the_address_never_reaches_the_store(monkeypatch):
+    monkeypatch.setenv("CLIENT_HASH_SECRET", "s")
+    pool = KeyPool(FakeStore(), ["site"], 5, None, today=lambda: DAY)
+    take_key({"x-forwarded-for": "1.2.3.4"}, pool, 30)
+    assert pool.store.data and not any("1.2.3.4" in k for k in pool.store.data)

@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "api"))
 
 
@@ -20,3 +22,9 @@ class FakeStore:
 
     def get(self, key):
         return self.data.get(key)
+
+
+@pytest.fixture(autouse=True)
+def hash_secret(monkeypatch):
+    """Visitors' addresses are hashed with this; a test of the unset case deletes it."""
+    monkeypatch.setenv("CLIENT_HASH_SECRET", "test-secret")

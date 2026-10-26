@@ -65,3 +65,11 @@ def test_visitor_cap_applies_when_the_store_is_set():
     store = FakeStore()
     assert run({"text": TEXT, "sizes": [128, 512]}, store, cap=1)[0] == 200
     assert run({"text": TEXT, "sizes": [128, 512]}, store, cap=1)[0] == 429
+
+
+def test_without_the_hash_secret_it_cuts_with_no_cap(monkeypatch):
+    monkeypatch.delenv("CLIENT_HASH_SECRET", raising=False)
+    store = FakeStore()
+    assert run({"text": TEXT, "sizes": [128, 512]}, store, cap=1)[0] == 200
+    assert run({"text": TEXT, "sizes": [128, 512]}, store, cap=1)[0] == 200
+    assert store.data == {}

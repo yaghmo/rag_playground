@@ -3,6 +3,7 @@
 No model and no key: the text is cut here and sent back, never stored or logged. A per-visitor daily cap applies
 when the counter store is configured.
 """
+import logging
 import os
 import sys
 from http.server import BaseHTTPRequestHandler
@@ -11,10 +12,11 @@ from types import SimpleNamespace
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _lib.chunking import chunk_sections  # noqa: E402
-from _lib.http import MSG_CLIENT, client_of, read_json, send_json, store_from_env  # noqa: E402
+from _lib.http import MSG_CLIENT, MissingSecret, client_id, read_json, send_json, store_from_env  # noqa: E402
 from _lib.quota import client_allowed, pacific_date  # noqa: E402
 from _lib.wordpiece import count_tokens  # noqa: E402
 
+logger = logging.getLogger("api")
 MAX_CHARS = 20_000
 MIN_TOKENS, MAX_TOKENS = 64, 1024
 DEFAULT_SIZES = [128, 512]
@@ -32,8 +34,12 @@ def handle(body: dict, headers: dict, store, client_cap: int = CLIENT_CAP, today
             or not all(isinstance(n, int) and not isinstance(n, bool) and MIN_TOKENS <= n <= MAX_TOKENS for n in sizes)):
         return 400, {"error": f"Choose two sizes between {MIN_TOKENS} and {MAX_TOKENS} tokens."}
 
-    if store is not None and not client_allowed(store, client_of(headers), client_cap, today()):
-        return 429, {"error": MSG_CLIENT}
+    if store is not None:
+        try:
+            if not client_allowed(store, client_id(headers), client_cap, today()):
+                return 429, {"error": MSG_CLIENT}
+        except MissingSecret:  # no way to hash the address: cut without a cap, it costs no quota
+            logger.error("CLIENT_HASH_SECRET is not set")
 
     # bge-small's context is 512 tokens; the lab's budget allows a chunk up to the size asked
     provider = SimpleNamespace(count_tokens=count_tokens, max_tokens=max(sizes))
