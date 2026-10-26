@@ -73,3 +73,35 @@ def test_without_the_hash_secret_it_cuts_with_no_cap(monkeypatch):
     assert run({"text": TEXT, "sizes": [128, 512]}, store, cap=1)[0] == 200
     assert run({"text": TEXT, "sizes": [128, 512]}, store, cap=1)[0] == 200
     assert store.data == {}
+
+
+PAGES_TEXT = ("Revenue grew in 2018. " * 40) + "\n\n<!-- page-break -->\n\n" + ("Costs fell sharply. " * 40)
+
+
+def test_pages_mode_gives_each_chunk_its_page_and_token_count():
+    status, payload = run({"text": PAGES_TEXT, "sizes": [128], "pages": True})
+    assert status == 200
+    chunks = payload["sizes"][0]["chunks"]
+    assert {c["page"] for c in chunks} == {1, 2}
+    assert all(set(c) == {"content", "page", "tokens"} and c["tokens"] == count_tokens(c["content"]) for c in chunks)
+
+
+def test_pages_mode_takes_up_to_three_sizes():
+    status, payload = run({"text": PAGES_TEXT, "sizes": [128, 256, 512], "pages": True})
+    assert status == 200 and [s["tokens"] for s in payload["sizes"]] == [128, 256, 512]
+
+
+@pytest.mark.parametrize("sizes", [[100], [], [64], [128, 256, 512, 128], "128"])
+def test_pages_mode_refuses_other_sizes(sizes):
+    assert run({"text": PAGES_TEXT, "sizes": sizes, "pages": True})[0] == 400
+
+
+def test_pages_mode_allows_40k_characters_and_no_more():
+    assert run({"text": "word " * 8000, "sizes": [512], "pages": True})[0] == 200
+    assert run({"text": "x" * 40_001, "sizes": [512], "pages": True})[0] == 400
+    assert run({"text": "x" * 20_001, "sizes": [128, 512]})[0] == 400
+
+
+def test_old_call_still_returns_plain_strings():
+    _, payload = run({"text": TEXT, "sizes": [128, 512]})
+    assert all(isinstance(c, str) for s in payload["sizes"] for c in s["chunks"])

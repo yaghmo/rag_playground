@@ -19,6 +19,8 @@ from _lib.wordpiece import count_tokens  # noqa: E402
 
 logger = logging.getLogger("api")
 MAX_CHARS = 20_000
+MAX_CHARS_PAGES = 40_000  # a whole PDF's text, pages joined by PAGE_BREAK, for the playground notebook
+PAGES_SIZES = (128, 256, 512)
 MIN_TOKENS, MAX_TOKENS = 64, 1024
 DEFAULT_SIZES = [128, 512]
 CLIENT_CAP = 200
@@ -28,10 +30,16 @@ def handle(body: dict, headers: dict, store, client_cap: int = CLIENT_CAP, today
     text = body.get("text")
     if not isinstance(text, str) or not text.strip():
         return 400, {"error": "Paste some text to cut."}
-    if len(text) > MAX_CHARS:
-        return 400, {"error": f"Keep it under {MAX_CHARS:,} characters."}
+    pages = body.get("pages") is True
+    max_chars = MAX_CHARS_PAGES if pages else MAX_CHARS
+    if len(text) > max_chars:
+        return 400, {"error": f"Keep it under {max_chars:,} characters."}
     sizes = body.get("sizes", DEFAULT_SIZES)
-    if (not isinstance(sizes, list) or len(sizes) != 2
+    if pages:
+        if (not isinstance(sizes, list) or not 1 <= len(sizes) <= 3
+                or not all(isinstance(n, int) and not isinstance(n, bool) and n in PAGES_SIZES for n in sizes)):
+            return 400, {"error": "Choose one to three sizes from 128, 256 and 512 tokens."}
+    elif (not isinstance(sizes, list) or len(sizes) != 2
             or not all(isinstance(n, int) and not isinstance(n, bool) and MIN_TOKENS <= n <= MAX_TOKENS for n in sizes)):
         return 400, {"error": f"Choose two sizes between {MIN_TOKENS} and {MAX_TOKENS} tokens."}
 
@@ -44,12 +52,17 @@ def handle(body: dict, headers: dict, store, client_cap: int = CLIENT_CAP, today
 
     # bge-small's context is 512 tokens; the lab's budget allows a chunk up to the size asked
     provider = SimpleNamespace(count_tokens=count_tokens, max_tokens=max(sizes))
+    if pages:
+        def cut(n):
+            return [{"content": c["content"], "page": c["page"], "tokens": count_tokens(c["content"])}
+                    for c in chunk_sections(text, provider, max_tokens=n)]
+        return 200, {"sizes": [{"tokens": n, "chunks": cut(n)} for n in sizes]}
     return 200, {"sizes": [{"tokens": n, "chunks": [c["content"] for c in chunk_sections(text, provider, max_tokens=n)]} for n in sizes]}
 
 
 class handler(BaseHTTPRequestHandler):
     def do_POST(self):
-        limit = MAX_CHARS * 4 + 1024
+        limit = MAX_CHARS_PAGES * 4 + 1024  # the widest body; handle() enforces the per-mode text limit
         body = read_json(self, limit=limit)
         try:
             store = store_from_env()
