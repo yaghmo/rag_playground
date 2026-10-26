@@ -19,7 +19,7 @@ const first = JSON.parse(readFileSync(join(dir, "q", `${grid.questions[0]}.json`
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { lang } = await params;
-  return { title: `${t(lang, "lesson.playground")} · ${t(lang, "site.title")}`, description: explorer[lang].description };
+  return { title: `${t(lang, "lesson.compare")} · ${t(lang, "site.title")}`, description: explorer[lang].description };
 }
 
 export default async function PlaygroundLesson({ params }: Params) {
@@ -41,7 +41,7 @@ export default async function PlaygroundLesson({ params }: Params) {
   ];
 
   return (
-    <LessonLayout locale={lang} slug="playground" lead={c.idea} toc={toc}>
+    <LessonLayout locale={lang} slug="compare" lead={c.idea} toc={toc}>
       <h2 id="route">{c.route.title}</h2>
       <Diagram caption={c.route.caption}>
         <RouteDiagram labels={c.route.stages} title={c.route.aria} play={c.route.play} replay={c.route.replay} />

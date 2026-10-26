@@ -1,7 +1,7 @@
 import type { Locale } from "./i18n/t";
 
 /**
- * Copy for lesson 9, the explorer. Every figure on the page is read from public/explorer/ (the playground grid run
+ * Copy for lesson 9, the explorer. Every figure on the page is read from public/explorer/ (the grid run
  * and the answers runs); the copy holds no number of its own beyond the settings' names, except `elsewhere`, whose
  * figures are copied from the lab's FINDINGS and RESULTS (rows named beside it).
  * Placeholders: {n} a count, {d} a difference, {mb} megabytes, {r} a rank, {run} a run's date, {list} switches.

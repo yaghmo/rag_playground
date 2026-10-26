@@ -7,13 +7,13 @@ describe("registry", () => {
   it("lists the course in the spec's order", () => {
     expect(lessons.map((l) => l.slug)).toEqual([
       "what-is-rag", "documents", "chunks", "embeddings", "search",
-      "query", "reranking", "answer", "measure", "playground",
+      "query", "reranking", "answer", "measure", "compare", "playground",
     ]);
   });
 
-  it("has every lesson out, the playground last", () => {
-    expect(lessons.every((l) => l.ready)).toBe(true);
-    expect(neighbours("playground")).toEqual({ prev: lessons[8] });
+  it("has every lesson out but the playground, last", () => {
+    expect(lessons.filter((l) => !l.ready).map((l) => l.slug)).toEqual(["playground"]);
+    expect(neighbours("compare")).toEqual({ prev: lessons[8] });
   });
 
   it("has no neighbours when only one lesson is ready", () => {
