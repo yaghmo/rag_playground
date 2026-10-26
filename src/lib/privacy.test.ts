@@ -28,4 +28,9 @@ describe("privacy page", () => {
     const strings = (v: unknown): string[] => (typeof v === "string" ? [v] : Object.values(v as object).flatMap(strings));
     for (const s of strings(privacy.fr)) expect(s).not.toMatch(/ [:;?!]/);
   });
+
+  it("counters: Pacific midnight plus one hour is about 10 in Paris", () => {
+    expect(privacy.en.howLong.text.join(" ")).toContain("10 a.m.");
+    expect(privacy.fr.howLong.text.join(" ")).toContain("10 h");
+  });
 });

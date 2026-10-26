@@ -36,7 +36,7 @@ const en: PrivacyCopy = {
     title: "For how long",
     text: [
       "Each line of the log is deleted within 31 days.",
-      "Your daily counter is deleted one hour after midnight in Pacific time, around 9 a.m. in Paris.",
+      "Your daily counter is deleted one hour after midnight in Pacific time, around 10 a.m. in Paris.",
     ],
   },
   others: {
@@ -75,7 +75,7 @@ const fr: typeof en = {
     title: "Combien de temps",
     text: [
       "Chaque ligne du journal est effacée sous 31 jours.",
-      "Votre compteur du jour est effacé une heure après minuit, heure du Pacifique, vers 9 h à Paris.",
+      "Votre compteur du jour est effacé une heure après minuit, heure du Pacifique, vers 10 h à Paris.",
     ],
   },
   others: {
