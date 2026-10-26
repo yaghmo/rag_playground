@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib.chunking import chunk_sections  # noqa: E402
 from _lib.http import MSG_CLIENT, MissingSecret, client_id, read_json, send_json, store_from_env  # noqa: E402
 from _lib.quota import client_allowed, pacific_date  # noqa: E402
+from _lib.trail import body_chars, record  # noqa: E402
 from _lib.wordpiece import count_tokens  # noqa: E402
 
 logger = logging.getLogger("api")
@@ -48,13 +49,15 @@ def handle(body: dict, headers: dict, store, client_cap: int = CLIENT_CAP, today
 
 class handler(BaseHTTPRequestHandler):
     def do_POST(self):
-        body = read_json(self, limit=MAX_CHARS * 4 + 1024)
+        limit = MAX_CHARS * 4 + 1024
+        body = read_json(self, limit=limit)
+        try:
+            store = store_from_env()
+        except Exception:  # the counter store is down: cut anyway, it costs no quota
+            store = None
         if body is None:
             status, payload = 400, {"error": "Send JSON like {\"text\": \"...\", \"sizes\": [128, 512]}."}
         else:
-            try:
-                store = store_from_env()
-            except Exception:  # the counter store is down: cut anyway, it costs no quota
-                store = None
             status, payload = handle(body, dict(self.headers), store, int(os.environ.get("CHUNK_CLIENT_DAILY_CAP", str(CLIENT_CAP))))
+        record(store, dict(self.headers), "chunk", status, None, body_chars(self.headers, limit))
         send_json(self, status, payload)

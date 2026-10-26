@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from _lib.http import MSG_FAILED, Refused, log_call, pool_from_env, read_json, send_json, take_key  # noqa: E402
 from _lib.quota import KeyPool  # noqa: E402
+from _lib.trail import body_chars, pool_store, record  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 
@@ -64,9 +65,11 @@ class handler(BaseHTTPRequestHandler):
         from _lib.gemini import embed
 
         body = read_json(self)
+        pool = _pool_from_env()
         if body is None:
             status, payload = 400, {"error": "Send JSON like {\"text\": \"...\"}."}
         else:
-            status, payload = handle(body, dict(self.headers), _pool_from_env(), embed,
+            status, payload = handle(body, dict(self.headers), pool, embed,
                                      int(os.environ.get("CLIENT_DAILY_CAP", str(CLIENT_CAP))))
+        record(pool_store(pool), dict(self.headers), "embed", status, payload.get("source"), body_chars(self.headers, 16_384))
         send_json(self, status, payload)
