@@ -45,11 +45,12 @@ async function openPdf(file: File): Promise<PdfDoc> {
   return doc;
 }
 
-export async function readPdf(file: File): Promise<{ pages: number; text: string }> {
+export async function readPdf(file: File, onPage?: (n: number, of: number) => void): Promise<{ pages: number; text: string }> {
   const doc = await openPdf(file);
   try {
     const pages: string[] = [];
     for (let n = 1; n <= doc.numPages; n++) {
+      onPage?.(n, doc.numPages);
       const page = await doc.getPage(n);
       const { items } = await page.getTextContent();
       pages.push(items.map((i) => (i.str ?? "") + (i.hasEOL ? "\n" : "")).join("").trim());

@@ -69,6 +69,11 @@ const en = {
     off: "Granite-Docling is switched off for now. The browser reading stays.",
     tooLong: "Granite-Docling reads {n} pages or fewer here. The browser reading stays.",
   },
+  log: {
+    title: "What the site did",
+    readPage: "Reading page {n} of {of} with the browser reading.",
+    ready: "{name} is now in the knowledge base, in this tab. Ask it something.",
+  },
   ask: {
     prepared: "Prepared questions",
     label: "Your question",
@@ -183,6 +188,11 @@ const fr: typeof en = {
     failed: "Granite-Docling s'est arrêté avant la fin. La lecture du navigateur reste.",
     off: "Granite-Docling est coupé pour le moment. La lecture du navigateur reste.",
     tooLong: "Granite-Docling lit {n} pages au plus ici. La lecture du navigateur reste.",
+  },
+  log: {
+    title: "Ce que le site a fait",
+    readPage: "Lecture de la page {n} sur {of} avec la lecture du navigateur.",
+    ready: "{name} est maintenant dans la base de connaissances, dans cet onglet. Posez-lui une question.",
   },
   ask: {
     prepared: "Questions préparées",

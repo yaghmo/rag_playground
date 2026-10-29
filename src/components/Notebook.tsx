@@ -6,6 +6,7 @@ import { fill, type notebook } from "@/lib/notebook.content";
 import { Bm25 } from "@/lib/playground/bm25";
 import { createEmbedder, type Embedder } from "@/lib/playground/embedder";
 import { decodeF16Base64 } from "@/lib/playground/fp16";
+import { pushLog, type LogLine } from "@/lib/playground/log";
 import { fitPassages, retrieve, Runner, stateOf, type LiveState } from "@/lib/playground/notebook";
 import { GRANITE_MAX_PAGES, graniteAllowed, graniteOn, uploadsOn } from "@/lib/playground/flags";
 import { hasWebGPU, readPdf, readWithGranite } from "@/lib/playground/read";
@@ -88,6 +89,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
   // the passages on screen: the ready-made report at 256 until a switch changes it, so they are in the server HTML
   const [chunks, setChunks] = useState<Chunk[]>(initial.chunks);
   const [status, setStatus] = useState(""); // what the Sources side is doing, or why it stopped
+  const [log, setLog] = useState<LogLine[]>([]); // the steps of the last upload, as they happened
   const [graniteOffer, setGraniteOffer] = useState<"ask" | "scan" | null>(null);
   const [scan, setScan] = useState<{ file: File; pages: number } | null>(null); // a file with no text, waiting for Granite-Docling
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -105,6 +107,12 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
   // the planner reads only the question: planned once per document and question, not again on every switch
   const plans = useRef(new Map<string, string[]>());
   const sampleReady = useMemo(() => ready(initial.chunks, decodeF16Base64(initial.vectors), initial.size), [initial]);
+
+  /** Shows a step as the status and adds it to the log (a repeated step updates its line). */
+  function say(key: string, text: string) {
+    setStatus(text);
+    setLog((l) => pushLog(l, key, text));
+  }
 
   const shownPage = (d: Doc, page: number) => (d.kind === "sample" ? reportPages[page - 1] ?? page : page);
 
@@ -127,8 +135,8 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
       libs.current.set(key, { p, signal });
     } else {
       const cs = d.cuts[rd]?.[size] ?? [];
-      if (!modelReady) setStatus(c.embedder.loading);
-      p = embed(cs.map((x) => x.text), "passage", (n, of) => { if (current.current === d) setStatus(fill(c.embedder.progress, { n, of })); })
+      if (!modelReady) say("embed", c.embedder.loading);
+      p = embed(cs.map((x) => x.text), "passage", (n, of) => { if (current.current === d) say("embed", fill(c.embedder.progress, { n, of })); })
         .then((vs) => {
           const flat = new Float32Array(vs.length * 384);
           vs.forEach((v, i) => flat.set(v, i * 384));
@@ -196,6 +204,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     runner.current.run(async (signal) => {
       const r = await library(d, rd, st.size, signal);
       signal.throwIfAborted();
+      if (!ask && d.kind === "upload") say("ready", fill(c.log.ready, { name: d.name }));
       setChunks(r.lib.chunks.map((x) => ({ text: x.text, page: x.page ?? 0, tokens: x.tokens })));
       setStatus("");
       return ask ? answer(ask, st, d, r, signal) : {};
@@ -253,13 +262,14 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     dropWaiting();
     setGraniteOffer(null);
     setScan(null);
-    setStatus(fill(c.file.reading, { name: file.name }));
+    setLog([]);
+    say("read", fill(c.file.reading, { name: file.name }));
     let why = "";
     const res = await runner.current.run(async (signal) => {
-      const { pages, text } = await readPdf(file);
+      const { pages, text } = await readPdf(file, (n, of) => { if (!signal.aborted) say("read", fill(c.log.readPage, { n, of })); });
       signal.throwIfAborted();
       if (!text) return { pages, cuts: null };
-      setStatus(c.file.cutting);
+      say("cut", c.file.cutting);
       return { pages, cuts: await cut(text, signal) };
     }).catch((e: Error) => {
       why = { pages: c.file.pages, locked: c.file.locked, client: c.states.client, cut: c.file.cutFailed }[e.message] ?? c.file.failed;
@@ -268,7 +278,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     if (!res) return;
     if (!res.cuts) {
       // a scan: no text layer; Granite-Docling reads page pictures, where this browser can run it
-      setStatus(graniteOn ? c.file.scan : `${c.file.scan} ${c.granite.off}`);
+      say("scan", graniteOn ? c.file.scan : `${c.file.scan} ${c.granite.off}`);
       if (graniteOn && graniteAllowed(res.pages) && await hasWebGPU()) {
         setScan({ file, pages: res.pages });
         setGraniteOffer("scan");
@@ -284,6 +294,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     if (!d) return;
     dropWaiting();
     setScan(null);
+    if (scan) setLog([]);
     if (!(await hasWebGPU())) {
       setGraniteOffer(null);
       return setStatus(c.granite.noGpu);
@@ -293,16 +304,16 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     const cuts = await runner.current.run(async (signal) => {
       const text = await readWithGranite(
         d.file,
-        (n, of) => { if (!signal.aborted) setStatus(fill(c.granite.page, { n, of })); },
-        (loaded, total) => { if (!signal.aborted) setStatus(fill(c.granite.downloading, { n: Math.round(loaded / 1e6), of: Math.round(total / 1e6) })); },
+        (n, of) => { if (!signal.aborted) say("read", fill(c.granite.page, { n, of })); },
+        (loaded, total) => { if (!signal.aborted) say("download", fill(c.granite.downloading, { n: Math.round(loaded / 1e6), of: Math.round(total / 1e6) })); },
       );
       signal.throwIfAborted();
-      setStatus(c.file.cutting);
+      say("cut", c.file.cutting);
       return cut(text, signal);
     }).catch((e: Error) => {
       why = e.message === "webgpu" ? c.granite.noGpu : e.message === "client" ? c.states.client : c.granite.failed;
     });
-    if (why) return setStatus(why);
+    if (why) return say("failed", why);
     if (!cuts) return;
     const next: Doc = { ...d, cuts: { ...d.cuts, granite: cuts } };
     // same document, a second reading: the question stays and is asked again on the new passages
@@ -318,6 +329,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     setGraniteOffer(null);
     setScan(null);
     setStatus("");
+    setLog([]);
     open({ kind: "sample" }, "browser");
   }
 
@@ -335,7 +347,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
         pages={sample ? reportPages.length : doc.pages}
         chunks={shownChunks}
         readings={sample ? ["browser", "docling"] : graniteNote ? ["browser"] : ["browser", "granite"]}
-        graniteNote={graniteNote} uploads={uploadsOn}
+        graniteNote={graniteNote} uploads={uploadsOn} log={log}
         unavailable={sample || doc.cuts.browser ? [] : ["browser"]}
         reading={reading} settings={settings} status={status} graniteOffer={graniteOffer} sample={sample}
         onReading={switchReading} onSettings={change} onUpload={upload} onGranite={readGranite} onBack={backToSample}

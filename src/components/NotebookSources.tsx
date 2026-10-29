@@ -5,6 +5,7 @@ import { fill } from "@/lib/notebook.content";
 import type { Locale } from "@/lib/i18n/t";
 import type { Settings, Size } from "@/lib/playground/types";
 import type { Chunk, Copy, Reading } from "./Notebook";
+import type { LogLine } from "@/lib/playground/log";
 import { RailFold } from "./RailFold";
 import x from "./Explorer.module.css";
 import s from "./Notebook.module.css";
@@ -12,7 +13,7 @@ import s from "./Notebook.module.css";
 interface Props {
   c: Copy; locale: Locale; title: string; source?: string; pages: number; chunks: Chunk[];
   readings: Reading[]; unavailable: Reading[]; reading: Reading; settings: Settings;
-  status: string; graniteNote?: string; uploads: boolean; graniteOffer: "ask" | "scan" | null; sample: boolean;
+  status: string; graniteNote?: string; uploads: boolean; log: LogLine[]; graniteOffer: "ask" | "scan" | null; sample: boolean;
   onReading: (r: Reading) => void; onSettings: (s: Settings) => void; onUpload: (f: File) => void;
   onGranite: () => void; onBack: () => void;
 }
@@ -114,6 +115,15 @@ export function NotebookSources(p: Props) {
           </> : <p className={s.small}>{c.file.off}</p>}
           {!p.sample && <button type="button" className={s.link} onClick={p.onBack}>{c.file.back}</button>}
         </div>
+
+        {p.log.length > 0 && (p.log[p.log.length - 1].key === "ready" ? (
+          <details className={s.log}>
+            <summary>{p.log[p.log.length - 1].text}</summary>
+            <ol aria-label={c.log.title}>{p.log.map((l, i) => <li key={i}>{l.text}</li>)}</ol>
+          </details>
+        ) : (
+          <ol className={s.log} aria-label={c.log.title}>{p.log.map((l, i) => <li key={i}>{l.text}</li>)}</ol>
+        ))}
 
         <p className={s.sourceStatus} role="status" aria-live="polite">{p.status}</p>
       </div>

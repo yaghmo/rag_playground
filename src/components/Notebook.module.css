@@ -31,6 +31,9 @@
 .upload input:focus-visible + label { outline: 2px solid var(--acc); outline-offset: 3px; }
 .link { border: 0; background: none; padding: 0; min-height: 44px; font: inherit; font-weight: 600; color: var(--acc); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .link:hover { color: var(--acc-ink); }
+.log { color: var(--soft); font-size: var(--size-small); margin: 0; padding-left: 1.25rem; }
+.log li { margin: 0 0 0.125rem; }
+.log summary { cursor: pointer; font-weight: 600; }
 .sourceStatus { margin: 0; font-weight: 600; }
 .sourceStatus:empty { display: none; }
 
