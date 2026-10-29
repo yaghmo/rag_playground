@@ -15,8 +15,8 @@ export const joinPages = (pages: string[]): string => pages.join(`\n\n${PAGE_BRE
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs";
 const PDFJS_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.worker.min.mjs";
 
-type TextItem = { str?: string; hasEOL?: boolean };
-interface PdfPage {
+export type TextItem = { str?: string; hasEOL?: boolean; transform?: number[]; width?: number; height?: number };
+export interface PdfPage {
   getTextContent(): Promise<{ items: TextItem[] }>;
   getViewport(o: { scale: number }): { width: number; height: number };
   render(o: { canvasContext: CanvasRenderingContext2D; viewport: unknown }): { promise: Promise<void> };
@@ -29,7 +29,7 @@ interface PdfDoc {
 }
 
 /** Opens the file, refusing it before any page is read: "locked", "pages" or "failed". */
-async function openPdf(file: File): Promise<PdfDoc> {
+export async function openPdf(file: File): Promise<PdfDoc> {
   let doc: PdfDoc;
   try {
     const pdfjs = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ PDFJS);

@@ -107,6 +107,7 @@ const en = {
     rank: "Page {p}, rank {r} of 20, {t} tokens",
     noAnswer: "No live answer, so here are the passages the search found.",
     found: "{n} passages found",
+    pageImage: "Page {p} of your file, the passage highlighted.",
   },
   leftOutTitle: "What the notebook leaves out",
   leftOut: [
@@ -227,6 +228,7 @@ const fr: typeof en = {
     rank: "Page {p}, rang {r} sur 20, {t} tokens",
     noAnswer: "Pas de réponse en direct : voici les passages trouvés par la recherche.",
     found: "{n} passages trouvés",
+    pageImage: "Page {p} de votre fichier, le passage surligné.",
   },
   leftOutTitle: "Ce que le carnet laisse de côté",
   leftOut: [

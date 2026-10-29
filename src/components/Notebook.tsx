@@ -30,6 +30,7 @@ export interface Ask { text: string; prepared?: Prepared }
 export interface Turn {
   id: number; ask: Ask; settings: Settings; busy: boolean; english: boolean;
   queries?: string[]; planFailed?: boolean; savedVector?: boolean; passages?: Shown[];
+  file?: File; // the upload to draw cited pages from, set for the browser reading only
   state?: LiveState; answer?: { text: string; model: string }; error?: string;
 }
 type Doc =
@@ -148,7 +149,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     return until(p, signal);
   }
 
-  async function answer(q: Ask, st: Settings, d: Doc, r: Ready, signal: AbortSignal): Promise<Partial<Turn>> {
+  async function answer(q: Ask, st: Settings, d: Doc, rd: Reading, r: Ready, signal: AbortSignal): Promise<Partial<Turn>> {
     let queries = [q.text];
     let planFailed = false;
     const planKey = `${d.kind === "sample" ? "sample" : d.id}|${q.text}`;
@@ -185,6 +186,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     const ok = state === "ok" && typeof res.data.answer === "string";
     return {
       queries: st.plan && !planFailed ? queries : undefined, planFailed, savedVector, passages,
+      file: d.kind === "upload" && rd === "browser" ? d.file : undefined,
       state: ok ? "ok" : state === "ok" ? "failed" : state,
       answer: ok ? { text: res.data.answer as string, model: String(res.data.model) } : undefined,
     };
@@ -207,7 +209,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
       if (!ask && d.kind === "upload") say("ready", fill(c.log.ready, { name: d.name }));
       setChunks(r.lib.chunks.map((x) => ({ text: x.text, page: x.page ?? 0, tokens: x.tokens })));
       setStatus("");
-      return ask ? answer(ask, st, d, r, signal) : {};
+      return ask ? answer(ask, st, d, rd, r, signal) : {};
     }).then((res) => {
       if (res === undefined) return;
       setStep("");

@@ -97,6 +97,10 @@
 }
 .passageButton:hover { background: var(--step); }
 .passageButton[aria-expanded="true"] { background: var(--acc-bg); color: var(--acc-ink); }
+.hl { background: var(--acc-bg); color: inherit; }
+.pageView { position: relative; max-width: 26.25rem; width: 100%; margin-top: 0.5rem; border: 1px solid var(--step); }
+.pageView img { display: block; width: 100%; height: auto; }
+.hlBox { position: absolute; background: color-mix(in oklab, var(--acc) 30%, transparent); mix-blend-mode: multiply; pointer-events: none; }
 .cn { font-weight: 700; }
 .opened { background: var(--bg); border-radius: var(--radius); padding: 0.75rem 1rem; margin-top: 4px; animation: open 260ms cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes open { from { opacity: 0; transform: translateY(-6px); } }

@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { fill, settingLine } from "@/lib/notebook.content";
 import type { Locale } from "@/lib/i18n/t";
 import { parseCitations, type LiveState } from "@/lib/playground/notebook";
+import { PassageView } from "./PassageView";
 import { type Ask, type Copy, type Prepared, type Shown, type Turn } from "./Notebook";
 import f from "./EmbedDemo.module.css";
 import s from "./Notebook.module.css";
@@ -15,8 +16,8 @@ interface Props {
 }
 
 /** The passages an answer was given, each opening in place: by its own button or by a citation in the answer. */
-function Passages({ c, locale, passages, id, open, toggle, english }: {
-  c: Copy; locale: Locale; passages: Shown[]; id: string; open: Set<number>; toggle: (n: number) => void; english: boolean;
+function Passages({ c, locale, passages, id, open, toggle, english, file }: {
+  c: Copy; locale: Locale; passages: Shown[]; id: string; open: Set<number>; toggle: (n: number) => void; english: boolean; file?: File;
 }) {
   return (
     <ol className={s.sent}>
@@ -27,7 +28,10 @@ function Passages({ c, locale, passages, id, open, toggle, english }: {
             <button type="button" className={s.passageButton} aria-expanded={open.has(n)} aria-controls={`${id}-${n}`} onClick={() => toggle(n)}>
               <span className={s.cn}>[{n}]</span> <span className="num">{fill(c.turn.rank, { p: p.page, r: p.rank, t: p.tokens.toLocaleString(locale) })}</span>
             </button>
-            <div id={`${id}-${n}`} hidden={!open.has(n)} className={`${s.passageText} ${s.opened}`} lang={english ? "en" : undefined}>{p.text}</div>
+            <div id={`${id}-${n}`} hidden={!open.has(n)} className={`${s.passageText} ${s.opened}`} lang={english ? "en" : undefined}>
+              <mark className={s.hl}>{p.text}</mark>
+              {file && open.has(n) && <PassageView file={file} page={p.page} text={p.text} alt={fill(c.turn.pageImage, { p: p.page })} />}
+            </div>
           </li>
         );
       })}
@@ -36,8 +40,8 @@ function Passages({ c, locale, passages, id, open, toggle, english }: {
 }
 
 /** An answer with its citations as buttons; a number outside the passages sent stays text. Text nodes only, never markup. */
-function Answer({ c, locale, text, passages, id, english, children }: {
-  c: Copy; locale: Locale; text: string; passages: Shown[]; id: string; english: boolean; children?: React.ReactNode;
+function Answer({ c, locale, text, passages, id, english, file, children }: {
+  c: Copy; locale: Locale; text: string; passages: Shown[]; id: string; english: boolean; file?: File; children?: React.ReactNode;
 }) {
   const [open, setOpen] = useState<Set<number>>(new Set());
   const toggle = (n: number) => setOpen((o) => { const next = new Set(o); if (!next.delete(n)) next.add(n); return next; });
@@ -52,18 +56,18 @@ function Answer({ c, locale, text, passages, id, english, children }: {
       </p>
       {children}
       <p className={s.label}>{c.turn.sent}</p>
-      <Passages c={c} locale={locale} passages={passages} id={id} open={open} toggle={toggle} english={english} />
+      <Passages c={c} locale={locale} passages={passages} id={id} open={open} toggle={toggle} english={english} file={file} />
     </div>
   );
 }
 
-function FoundOnly({ c, locale, passages, id, english, lead }: { c: Copy; locale: Locale; passages: Shown[]; id: string; english: boolean; lead: string }) {
+function FoundOnly({ c, locale, passages, id, english, lead, file }: { c: Copy; locale: Locale; passages: Shown[]; id: string; english: boolean; lead: string; file?: File }) {
   const [open, setOpen] = useState<Set<number>>(new Set());
   const toggle = (n: number) => setOpen((o) => { const next = new Set(o); if (!next.delete(n)) next.add(n); return next; });
   return (
     <div>
       <p className={s.label}>{lead}</p>
-      <Passages c={c} locale={locale} passages={passages} id={id} open={open} toggle={toggle} english={english} />
+      <Passages c={c} locale={locale} passages={passages} id={id} open={open} toggle={toggle} english={english} file={file} />
     </div>
   );
 }
@@ -87,7 +91,7 @@ function TurnView({ c, locale, t }: { c: Copy; locale: Locale; t: Turn }) {
       {t.error && <p className={s.problem}>{t.error}</p>}
 
       {t.answer && t.passages && (
-        <Answer c={c} locale={locale} text={t.answer.text} passages={t.passages} id={`nb-t${t.id}`} english={english}>
+        <Answer c={c} locale={locale} text={t.answer.text} passages={t.passages} id={`nb-t${t.id}`} english={english} file={t.file}>
           <p className={s.small}>{fill(c.turn.answeredBy, { model: t.answer.model })}</p>
         </Answer>
       )}
@@ -106,7 +110,7 @@ function TurnView({ c, locale, t }: { c: Copy; locale: Locale; t: Turn }) {
         </div>
       )}
       {!t.busy && !t.answer && t.passages && (
-        <FoundOnly c={c} locale={locale} passages={t.passages} id={`nb-t${t.id}-f`} english={english}
+        <FoundOnly c={c} locale={locale} passages={t.passages} id={`nb-t${t.id}-f`} english={english} file={t.file}
           lead={q ? fill(c.turn.found, { n: t.passages.length }) : c.turn.noAnswer} />
       )}
     </motion.li>
