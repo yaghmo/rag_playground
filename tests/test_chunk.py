@@ -96,9 +96,9 @@ def test_pages_mode_refuses_other_sizes(sizes):
     assert run({"text": PAGES_TEXT, "sizes": sizes, "pages": True})[0] == 400
 
 
-def test_pages_mode_allows_40k_characters_and_no_more():
-    assert run({"text": "word " * 8000, "sizes": [512], "pages": True})[0] == 200
-    assert run({"text": "x" * 40_001, "sizes": [512], "pages": True})[0] == 400
+def test_pages_mode_allows_160k_characters_and_no_more():
+    assert run({"text": "word " * 32000, "sizes": [512], "pages": True})[0] == 200
+    assert run({"text": "x" * 160_001, "sizes": [512], "pages": True})[0] == 400
     assert run({"text": "x" * 20_001, "sizes": [128, 512]})[0] == 400
 
 

@@ -6,7 +6,7 @@
 import { doctagsToMarkdown } from "./doctags";
 
 export const PAGE_BREAK = "<!-- page-break -->"; // what /api/chunk (pages mode) splits pages on
-export const MAX_PAGES = 5;
+export const MAX_PAGES = 20;
 
 export const joinPages = (pages: string[]): string => pages.join(`\n\n${PAGE_BREAK}\n\n`);
 

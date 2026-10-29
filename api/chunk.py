@@ -19,7 +19,7 @@ from _lib.wordpiece import count_tokens  # noqa: E402
 
 logger = logging.getLogger("api")
 MAX_CHARS = 20_000
-MAX_CHARS_PAGES = 40_000  # a whole PDF's text, pages joined by PAGE_BREAK, for the playground notebook
+MAX_CHARS_PAGES = 160_000  # a whole PDF's text, pages joined by PAGE_BREAK, for the playground notebook
 PAGES_SIZES = (128, 256, 512)
 MIN_TOKENS, MAX_TOKENS = 64, 1024
 DEFAULT_SIZES = [128, 512]

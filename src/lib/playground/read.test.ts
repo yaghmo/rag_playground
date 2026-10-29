@@ -10,8 +10,8 @@ describe("joinPages", () => {
   it("leaves a single page alone", () => {
     expect(joinPages(["only"])).toBe("only");
   });
-  it("caps a PDF at five pages", () => {
-    expect(MAX_PAGES).toBe(5);
+  it("caps a PDF at twenty pages", () => {
+    expect(MAX_PAGES).toBe(20);
   });
 });
 
