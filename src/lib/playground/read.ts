@@ -34,7 +34,10 @@ export async function openPdf(file: File): Promise<PdfDoc> {
   try {
     const pdfjs = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ PDFJS);
     pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
-    doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+    const pdf = await task.promise;
+    // pdf.js 6 puts destroy() on the loading task, not on the document
+    doc = { numPages: pdf.numPages, getPage: (n: number) => pdf.getPage(n), destroy: () => task.destroy() };
   } catch (e) {
     throw new Error((e as Error)?.name === "PasswordException" ? "locked" : "failed");
   }

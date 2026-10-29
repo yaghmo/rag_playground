@@ -5,6 +5,8 @@ export const isOn = (value: string | undefined): boolean => value?.toLowerCase()
 export const uploadsOn = isOn(process.env.NEXT_PUBLIC_UPLOADS);
 export const graniteOn = isOn(process.env.NEXT_PUBLIC_GRANITE);
 
-// shortcut: placeholder, not timed; lower it after timing a real file with Granite-Docling on a laptop GPU
-export const GRANITE_MAX_PAGES = 20;
+// shortcut: a guess, not a speed. On an Intel integrated GPU (the browser's default on a laptop with two GPUs) page 1
+// of a 10-K was still reading after 136 s (2026-10-30), so 20 pages would take far too long; raise it if a
+// discrete GPU is timed to be much faster
+export const GRANITE_MAX_PAGES = 5;
 export const graniteAllowed = (pages: number): boolean => pages <= GRANITE_MAX_PAGES;

@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
-// transformers.js is loaded at runtime from a pinned jsDelivr URL (not bundled, not installed).
-const TRANSFORMERS = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/dist/transformers.web.min.js";
+// transformers.js is loaded at runtime from a pinned jsDelivr URL (not bundled, not installed). The .min.js build
+// carries onnxruntime; the .web builds import "onnxruntime-web/webgpu" by bare name, which a browser cannot resolve.
+const TRANSFORMERS = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/dist/transformers.min.js";
 const MODEL = "Xenova/bge-small-en-v1.5"; // dtype "q8" -> onnx/model_quantized.onnx (34,014,426 bytes)
 
 type Extractor = (texts: string[], opts: { pooling: "cls"; normalize: boolean }) => Promise<{ data: Float32Array }>;

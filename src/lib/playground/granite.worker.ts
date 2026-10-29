@@ -3,7 +3,7 @@
 // Calls follow IBM's demo Space ibm-granite/granite-docling-258M-WebGPU (index.html).
 import { stallTimer } from "./stall";
 
-const TRANSFORMERS = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/dist/transformers.web.min.js";
+const TRANSFORMERS = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/dist/transformers.min.js";
 const MODEL = "onnx-community/granite-docling-258M-ONNX";
 // onnx + onnx_data per part: 55,069,555 + 57,803,514 + 93,636,366 bytes (plus tokenizer/config 4,154,009)
 const DTYPE = { vision_encoder: "q4f16", embed_tokens: "int8", decoder_model_merged: "q4f16" };
