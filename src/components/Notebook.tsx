@@ -7,6 +7,7 @@ import { Bm25 } from "@/lib/playground/bm25";
 import { createEmbedder, type Embedder } from "@/lib/playground/embedder";
 import { decodeF16Base64 } from "@/lib/playground/fp16";
 import { fitPassages, retrieve, Runner, stateOf, type LiveState } from "@/lib/playground/notebook";
+import { GRANITE_MAX_PAGES, graniteAllowed, graniteOn, uploadsOn } from "@/lib/playground/flags";
 import { hasWebGPU, readPdf, readWithGranite } from "@/lib/playground/read";
 import type { Library, Settings, Size } from "@/lib/playground/types";
 import { NotebookSources } from "./NotebookSources";
@@ -267,8 +268,8 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     if (!res) return;
     if (!res.cuts) {
       // a scan: no text layer; Granite-Docling reads page pictures, where this browser can run it
-      setStatus(c.file.scan);
-      if (await hasWebGPU()) {
+      setStatus(graniteOn ? c.file.scan : `${c.file.scan} ${c.granite.off}`);
+      if (graniteOn && graniteAllowed(res.pages) && await hasWebGPU()) {
         setScan({ file, pages: res.pages });
         setGraniteOffer("scan");
       }
@@ -322,6 +323,8 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
 
   const lastState = turns.find((t) => !t.busy)?.state;
   const sample = doc.kind === "sample";
+  const graniteNote = sample ? undefined : !graniteOn ? c.granite.off
+    : !graniteAllowed(doc.pages) ? fill(c.granite.tooLong, { n: GRANITE_MAX_PAGES }) : undefined;
   const shownChunks = chunks.map((x) => ({ ...x, page: shownPage(doc, x.page) }));
 
   return (
@@ -331,7 +334,8 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
         title={sample ? c.report : doc.name} source={sample ? source : undefined}
         pages={sample ? reportPages.length : doc.pages}
         chunks={shownChunks}
-        readings={sample ? ["browser", "docling"] : ["browser", "granite"]}
+        readings={sample ? ["browser", "docling"] : graniteNote ? ["browser"] : ["browser", "granite"]}
+        graniteNote={graniteNote} uploads={uploadsOn}
         unavailable={sample || doc.cuts.browser ? [] : ["browser"]}
         reading={reading} settings={settings} status={status} graniteOffer={graniteOffer} sample={sample}
         onReading={switchReading} onSettings={change} onUpload={upload} onGranite={readGranite} onBack={backToSample}

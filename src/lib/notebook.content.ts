@@ -48,6 +48,7 @@ const en = {
     cutFailed: "The site could not cut this text into passages. Try again in a moment.",
     loadFailed: "The passages did not load. Try again in a moment.",
     back: "Back to the AMD report",
+    off: "Uploads are switched off for now. The AMD report stays open to explore.",
   },
   embedder: {
     download: "Your own question or file needs the search model, bge-small: about 34 MB, downloaded once. The prepared questions need nothing.",
@@ -65,6 +66,8 @@ const en = {
     downloading: "Downloading Granite-Docling: {n} of {of} MB.",
     page: "Granite-Docling is reading page {n} of {of}.",
     failed: "Granite-Docling stopped before the end. The browser reading stays.",
+    off: "Granite-Docling is switched off for now. The browser reading stays.",
+    tooLong: "Granite-Docling reads {n} pages or fewer here. The browser reading stays.",
   },
   ask: {
     prepared: "Prepared questions",
@@ -160,6 +163,7 @@ const fr: typeof en = {
     cutFailed: "Le site n'a pas pu découper ce texte en passages. Réessayez dans un moment.",
     loadFailed: "Les passages ne se sont pas chargés. Réessayez dans un moment.",
     back: "Revenir au rapport d'AMD",
+    off: "Les envois de fichiers sont coupés pour le moment. Le rapport d'AMD reste ouvert à explorer.",
   },
   embedder: {
     download: "Votre propre question ou fichier a besoin du modèle de recherche, bge-small : environ 34 Mo, téléchargés une fois. Les questions préparées n'ont besoin de rien.",
@@ -177,6 +181,8 @@ const fr: typeof en = {
     downloading: "Téléchargement de Granite-Docling : {n} sur {of} Mo.",
     page: "Granite-Docling lit la page {n} sur {of}.",
     failed: "Granite-Docling s'est arrêté avant la fin. La lecture du navigateur reste.",
+    off: "Granite-Docling est coupé pour le moment. La lecture du navigateur reste.",
+    tooLong: "Granite-Docling lit {n} pages au plus ici. La lecture du navigateur reste.",
   },
   ask: {
     prepared: "Questions préparées",

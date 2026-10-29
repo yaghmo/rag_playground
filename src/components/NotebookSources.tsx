@@ -12,7 +12,7 @@ import s from "./Notebook.module.css";
 interface Props {
   c: Copy; locale: Locale; title: string; source?: string; pages: number; chunks: Chunk[];
   readings: Reading[]; unavailable: Reading[]; reading: Reading; settings: Settings;
-  status: string; graniteOffer: "ask" | "scan" | null; sample: boolean;
+  status: string; graniteNote?: string; uploads: boolean; graniteOffer: "ask" | "scan" | null; sample: boolean;
   onReading: (r: Reading) => void; onSettings: (s: Settings) => void; onUpload: (f: File) => void;
   onGranite: () => void; onBack: () => void;
 }
@@ -61,6 +61,7 @@ export function NotebookSources(p: Props) {
             options={p.readings.map((r) => [r, c.reading[r]])} onChange={p.onReading}
           />
           <p className={s.small}>{note}</p>
+          {p.graniteNote && <p className={s.small}>{p.graniteNote}</p>}
           {p.graniteOffer && (
             <motion.div className={s.offer} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
               {p.graniteOffer === "scan" && <p>{c.granite.scanOffer}</p>}
@@ -101,6 +102,7 @@ export function NotebookSources(p: Props) {
         </details>
 
         <div className={s.upload}>
+          {p.uploads ? <>
           <input id="nb-file" className="visually-hidden" type="file" accept="application/pdf,.pdf" aria-describedby="nb-file-hint"
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) p.onUpload(f); }} />
           <label htmlFor="nb-file" className={s.secondary}>{c.file.upload}</label>
@@ -109,6 +111,7 @@ export function NotebookSources(p: Props) {
             <p>{c.embedder.download}</p>
             <p>{c.file.privacy} <a href={`/${p.locale}/privacy`}>{c.file.privacyLink}</a></p>
           </div>
+          </> : <p className={s.small}>{c.file.off}</p>}
           {!p.sample && <button type="button" className={s.link} onClick={p.onBack}>{c.file.back}</button>}
         </div>
 
