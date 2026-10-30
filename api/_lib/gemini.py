@@ -40,9 +40,22 @@ def answer(api_key: str, prompt: str, model: str) -> str:
     if not api_key or not api_key.strip():
         raise ValueError("no API key")
     client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=ANSWER_TIMEOUT_MS))
-    result = client.models.generate_content(
-        model=model, contents=prompt, config=types.GenerateContentConfig(
-            temperature=0, max_output_tokens=1024,
-            # thinking tokens count against max_output_tokens; thinking_budget must not be set beside thinking_level
-            thinking_config=types.ThinkingConfig(thinking_level="minimal")))
+    result = client.models.generate_content(model=model, contents=prompt, config=_answer_config())
     return result.text or ""
+
+
+def _answer_config() -> types.GenerateContentConfig:
+    return types.GenerateContentConfig(
+        temperature=0, max_output_tokens=1024,
+        # thinking tokens count against max_output_tokens; thinking_budget must not be set beside thinking_level
+        thinking_config=types.ThinkingConfig(thinking_level="minimal"))
+
+
+def answer_stream(api_key: str, prompt: str, model: str):
+    """The same generation as answer(), yielding each piece of text as the model writes it."""
+    if not api_key or not api_key.strip():
+        raise ValueError("no API key")
+    client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=ANSWER_TIMEOUT_MS))
+    for chunk in client.models.generate_content_stream(model=model, contents=prompt, config=_answer_config()):
+        if chunk.text:
+            yield chunk.text

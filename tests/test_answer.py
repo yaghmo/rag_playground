@@ -120,3 +120,28 @@ def test_a_visitor_at_the_answer_cap_can_still_rewrite():
     reply = '{"searches": [{"query": "q", "documents": [], "hints": "h"}]}'
     status, _ = rewrite.handle({"history": [], "followUp": "q"}, headers, rewrite_pool, lambda key, prompt: reply, client_cap=20)
     assert status == 200
+
+
+def lines_of(pieces, source="site"):
+    return [json.loads(x) for x in answer.stream_lines(SITE_KEY, source, "prompt", pieces)]
+
+
+def test_streams_each_piece_then_a_done_line():
+    out = lines_of(lambda key, prompt: iter(["It was ", "$13,709 million [1]."]), source="own")
+    assert out == [{"t": "It was "}, {"t": "$13,709 million [1]."}, {"done": True, "model": answer.MODEL, "source": "own"}]
+
+
+def test_a_stream_that_breaks_or_stays_blank_ends_in_an_error_line():
+    def breaks(key, prompt):
+        yield "It was"
+        raise RuntimeError(SITE_KEY)  # an SDK error can carry the key: it must not reach the visitor
+
+    out = lines_of(breaks)
+    assert out[-1] == {"error": MSG_FAILED} and SITE_KEY not in json.dumps(out)
+    assert lines_of(lambda key, prompt: iter(["  "]))[-1] == {"error": MSG_FAILED}
+
+
+def test_prepare_refuses_like_handle_does():
+    with pytest.raises(answer.Refused) as r:
+        answer.prepare({"question": "q"}, {}, pool(), 30)
+    assert r.value.status == 400
