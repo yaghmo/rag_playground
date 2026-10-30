@@ -1,23 +1,39 @@
 /* Lesson 10: the Sources side and the chat. Paper ground, white turns, one pencil for the action and the citations. */
 .notebook { background: var(--bg); border-radius: var(--radius); padding: var(--space-3); margin: var(--space-3) 0 var(--space-4); display: grid; gap: var(--space-3); }
 @media (max-width: 47.99rem) { .notebook { padding: var(--space-2); } }
-@media (min-width: 64rem) { .notebook { grid-template-columns: 15rem minmax(0, 1fr); align-items: start; } }
 
-/* Sources: a bar above the chat on a phone, a column beside it from 64rem */
+/* Tuning on top: a bar on a phone, the whole band of switches from 48rem. Then the prepared questions, the upload, and the chat. */
 .sources > summary {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; min-height: 44px; padding: 0.625rem 0.875rem;
   background: var(--sheet); border-radius: var(--radius); cursor: pointer;
 }
 .summaryDoc { color: var(--soft); font-size: var(--size-small); }
-.sourcesBody { display: grid; gap: var(--space-3); padding-top: var(--space-2); }
-@media (min-width: 64rem) {
+.tuningBody { display: grid; gap: var(--space-2) var(--space-3); padding-top: var(--space-2); align-items: start; }
+.tuningBody > fieldset { margin-top: 0; }
+.tuningAll { grid-column: 1 / -1; }
+@media (min-width: 48rem) {
   .sources > summary { display: none; }
-  .sourcesBody { padding-top: 0; }
+  .tuningBody { padding-top: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tuningDoc, .tuningReading { grid-column: span 2; }
 }
+.uploadPanel { display: grid; gap: var(--space-2); background: var(--sheet); border-radius: var(--radius); padding: var(--space-2); }
 .docTitle { font-size: 1rem; line-height: 1.3; }
 .counts { margin: 0.25rem 0 0; }
 .small { color: var(--soft); font-size: var(--size-small); margin: 0.5rem 0 0; }
 .small p { margin: 0 0 0.375rem; }
+.gpuDialog { max-width: 32rem; width: calc(100% - 2rem); padding: var(--space-3); border: 0; border-radius: var(--radius); background: var(--bg); color: var(--ink); box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.3); }
+.gpuDialog::backdrop { background: color-mix(in oklab, var(--ink) 45%, transparent); }
+.gpuDialog h3 { margin: 0 0 var(--space-1); }
+.gpuDialog ol { padding-left: 1.25rem; margin: 0 0 var(--space-2); }
+.dialogActions { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+.gpuDialog li { margin-bottom: 0.25rem; }
+.staged { display: grid; gap: var(--space-1); margin-top: var(--space-1); }
+.staged p { margin: 0; overflow-wrap: anywhere; }
+.optIn { display: flex; align-items: flex-start; gap: 0.5rem; min-height: 44px; padding: 0.5rem 0; cursor: pointer; }
+.optIn input { margin-top: 0.3rem; }
+.gpuTip { margin-top: var(--space-1); color: var(--soft); font-size: var(--size-small); }
+.gpuTip summary { cursor: pointer; color: var(--ink); }
+.gpuTip ol { margin: 0.5rem 0 0; padding-left: 1.25rem; }
 .offer { background: var(--sheet); border-radius: var(--radius); padding: var(--space-2); margin-top: var(--space-1); }
 .offer p { margin: 0 0 0.5rem; }
 
@@ -97,9 +113,18 @@
 }
 .passageButton:hover { background: var(--step); }
 .passageButton[aria-expanded="true"] { background: var(--acc-bg); color: var(--acc-ink); }
-.hl { background: var(--acc-bg); color: inherit; }
 .pageView { position: relative; max-width: 26.25rem; width: 100%; margin-top: 0.5rem; border: 1px solid var(--step); }
+.pageView { cursor: zoom-in; }
 .pageView img { display: block; width: 100%; height: auto; }
+/* the pop-out: the same page, big, centred over a flat scrim */
+.pageZoom { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: color-mix(in oklab, var(--ink) 45%, transparent); cursor: zoom-out; animation: zoomIn 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+.pageZoomPage { position: relative; background: #fff; width: min(55rem, 94vw, calc(92vh * var(--ratio))); aspect-ratio: var(--ratio); box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.35); }
+.pageZoomPage img { display: block; width: 100%; height: 100%; }
+@keyframes zoomIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pageZoom { animation: none; } }
+.hlWord { background: var(--acc-bg); color: inherit; }
+.hlFact { background: color-mix(in oklab, var(--acc) 30%, var(--sheet)); color: inherit; border-radius: 2px; }
+.hlAnswer { background: #fbe36a; color: inherit; border-radius: 2px; padding: 0 0.1em; }
 .hlBox { position: absolute; background: color-mix(in oklab, var(--acc) 30%, transparent); mix-blend-mode: multiply; pointer-events: none; }
 .cn { font-weight: 700; }
 .opened { background: var(--bg); border-radius: var(--radius); padding: 0.75rem 1rem; margin-top: 4px; animation: open 260ms cubic-bezier(0.16, 1, 0.3, 1); }

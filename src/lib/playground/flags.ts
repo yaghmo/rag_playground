@@ -5,8 +5,7 @@ export const isOn = (value: string | undefined): boolean => value?.toLowerCase()
 export const uploadsOn = isOn(process.env.NEXT_PUBLIC_UPLOADS);
 export const graniteOn = isOn(process.env.NEXT_PUBLIC_GRANITE);
 
-// shortcut: a guess, not a speed. On an Intel integrated GPU (the browser's default on a laptop with two GPUs) page 1
-// of a 10-K was still reading after 136 s (2026-10-30), so 20 pages would take far too long; raise it if a
-// discrete GPU is timed to be much faster
-export const GRANITE_MAX_PAGES = 5;
+// shortcut: timed once, on the RTX 4070 (2026-10-30): 20 pages in a few seconds. An Intel integrated GPU was still on
+// page 1 of a 10-K after 136 s; there the per-page stall timer in read.ts gives up and the browser reading stays.
+export const GRANITE_MAX_PAGES = 100;
 export const graniteAllowed = (pages: number): boolean => pages <= GRANITE_MAX_PAGES;

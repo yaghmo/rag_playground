@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n/t";
 import { fill, type notebook } from "@/lib/notebook.content";
 import { Bm25 } from "@/lib/playground/bm25";
@@ -8,11 +8,13 @@ import { createEmbedder, type Embedder } from "@/lib/playground/embedder";
 import { decodeF16Base64 } from "@/lib/playground/fp16";
 import { pushLog, type LogLine } from "@/lib/playground/log";
 import { fitPassages, retrieve, Runner, stateOf, type LiveState } from "@/lib/playground/notebook";
+import { postAnswerStream } from "@/lib/playground/stream";
 import { GRANITE_MAX_PAGES, graniteAllowed, graniteOn, uploadsOn } from "@/lib/playground/flags";
-import { hasWebGPU, readPdf, readWithGranite } from "@/lib/playground/read";
+import { GpuDialog } from "./GpuDialog";
+import { hasWebGPU, onIntelGpu, readPdf, readWithGranite } from "@/lib/playground/read";
 import type { Library, Settings, Size } from "@/lib/playground/types";
-import { NotebookSources } from "./NotebookSources";
-import { NotebookChat } from "./NotebookChat";
+import { NotebookTuning, NotebookUpload } from "./NotebookSources";
+import { NotebookChat, NotebookPrepared } from "./NotebookChat";
 import s from "./Notebook.module.css";
 
 export type Copy = (typeof notebook)["en"];
@@ -33,6 +35,7 @@ export interface Turn {
   file?: File; // the upload to draw cited pages from, set for the browser reading only
   state?: LiveState; answer?: { text: string; model: string }; error?: string;
 }
+type Upload = Extract<Doc, { kind: "upload" }>;
 type Doc =
   | { kind: "sample" }
   | { kind: "upload"; id: number; file: File; name: string; pages: number; cuts: Partial<Record<Reading, Record<Size, Chunk[]>>> };
@@ -75,8 +78,8 @@ async function cut(text: string, signal: AbortSignal): Promise<Record<Size, Chun
   const { status, data } = await post("/api/chunk", { text, sizes: SIZES, pages: true }, signal);
   if (status !== 200 || !Array.isArray(data.sizes)) throw new Error(stateOf(status, data.error as string) === "client" ? "client" : "cut");
   const out = {} as Record<Size, Chunk[]>;
-  for (const z of data.sizes as { tokens: Size; chunks: { content: string; page: number; tokens: number }[] }[]) {
-    out[z.tokens] = z.chunks.map((c) => ({ text: c.content, page: c.page, tokens: c.tokens }));
+  for (const z of data.sizes as { tokens: Size; chunks: { content: string; page: number | null; tokens: number }[] }[]) {
+    out[z.tokens] = z.chunks.map((c) => ({ text: c.content, page: c.page ?? 1, tokens: c.tokens })) // a one-page file has no page break, so no page: it is page 1;
   }
   return out;
 }
@@ -97,6 +100,19 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
   const [step, setStep] = useState(""); // what the current question is waiting on
   const [ownKey, setOwnKey] = useState(""); // component state only: gone with the tab
   const [modelReady, setModelReady] = useState(false);
+  const [intelGpu, setIntelGpu] = useState(false); // the browser is on an Intel GPU: show how to switch to the graphics card
+  useEffect(() => { if (graniteOn && uploadsOn) onIntelGpu().then(setIntelGpu); }, []);
+  const [graniteBusy, setGraniteBusy] = useState(false); // a Granite reading is running: its progress shows beside the switch
+  const [gpuWarn, setGpuWarn] = useState(false); // the Intel pop-up: asked as soon as Granite-Docling is chosen
+  const [staged, setStaged] = useState<File | null>(null); // a chosen file, not processed until the visitor says so
+  const [wantGranite, setWantGranite] = useState(false); // chosen before an upload: the next file is read with Granite-Docling as well
+  const onProceed = useRef<() => void>(() => {});
+  /** Runs `go` now, or after the visitor accepts the slow-GPU pop-up. */
+  function askGpu(go: () => void) {
+    if (!intelGpu) return go();
+    onProceed.current = go;
+    setGpuWarn(true);
+  }
 
   const runner = useRef(new Runner());
   const last = useRef<Ask | null>(null); // the question a switch asks again
@@ -149,7 +165,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     return until(p, signal);
   }
 
-  async function answer(q: Ask, st: Settings, d: Doc, rd: Reading, r: Ready, signal: AbortSignal): Promise<Partial<Turn>> {
+  async function answer(id: number, q: Ask, st: Settings, d: Doc, rd: Reading, r: Ready, signal: AbortSignal): Promise<Partial<Turn>> {
     let queries = [q.text];
     let planFailed = false;
     const planKey = `${d.kind === "sample" ? "sample" : d.id}|${q.text}`;
@@ -181,14 +197,17 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     });
     setStep(c.ask.answering);
     const sent = fitPassages(passages.map((p) => ({ text: p.text, page: p.page })), q.text, MAX_BODY);
-    const res = await post("/api/answer", { question: q.text, passages: sent }, signal, ownKey);
-    const state = stateOf(res.status, typeof res.data.error === "string" ? res.data.error : undefined);
-    const ok = state === "ok" && typeof res.data.answer === "string";
+    // the answer shows as Gemini writes it; the cited passages are already known, so they show with the first words
+    const res = await postAnswerStream({ question: q.text, passages: sent }, signal, ownKey, (text) => {
+      if (!signal.aborted) setTurns((ts) => ts.map((t) => (t.id === id ? { ...t, passages, answer: { text, model: "" } } : t)));
+    });
+    const state = stateOf(res.status, res.error);
+    const ok = state === "ok" && !!res.answer;
     return {
       queries: st.plan && !planFailed ? queries : undefined, planFailed, savedVector, passages,
       file: d.kind === "upload" && rd === "browser" ? d.file : undefined,
       state: ok ? "ok" : state === "ok" ? "failed" : state,
-      answer: ok ? { text: res.data.answer as string, model: String(res.data.model) } : undefined,
+      answer: ok ? res.answer : undefined, // a failure after some words drops them: the state says why
     };
   }
 
@@ -206,10 +225,12 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     runner.current.run(async (signal) => {
       const r = await library(d, rd, st.size, signal);
       signal.throwIfAborted();
-      if (!ask && d.kind === "upload") say("ready", fill(c.log.ready, { name: d.name }));
+      if (d.kind === "upload") say("ready", fill(c.log.ready, { name: d.name })); // asked again or not, the log ends on this line
+      else if (rd === "docling") say("ready", c.log.readyDocling);
+      else setLog([]); // back on the browser reading of the report: nothing left to say
       setChunks(r.lib.chunks.map((x) => ({ text: x.text, page: x.page ?? 0, tokens: x.tokens })));
       setStatus("");
-      return ask ? answer(ask, st, d, rd, r, signal) : {};
+      return ask ? answer(id, ask, st, d, rd, r, signal) : {};
     }).then((res) => {
       if (res === undefined) return;
       setStep("");
@@ -235,13 +256,20 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
   async function switchReading(rd: Reading) {
     if (rd === "granite" && !(doc.kind === "upload" && doc.cuts.granite)) {
       // say why before offering a 211 MB download this browser could not run
-      if (await hasWebGPU()) setGraniteOffer("ask");
+      if (await hasWebGPU()) askGpu(() => readGranite());
       else setStatus(c.granite.noGpu);
       return;
     }
     setGraniteOffer(null);
     setReading(rd);
     go(settings, rd, doc, last.current);
+  }
+
+  /** The optional box beside the upload: read the next file with Granite-Docling too. Checked only on a computer that can run it. */
+  async function toggleGranite(on: boolean) {
+    if (!on) return setWantGranite(false);
+    if (!(await hasWebGPU())) return setStatus(c.granite.noGpu);
+    askGpu(() => { setStatus(""); setWantGranite(true); });
   }
 
   /** A new document: the questions about the old one no longer apply. */
@@ -258,6 +286,12 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
   function dropWaiting() {
     setTurns((ts) => ts.filter((t) => !t.busy));
     setStep("");
+  }
+
+  function process() {
+    const file = staged;
+    setStaged(null);
+    if (file) void upload(file);
   }
 
   async function upload(file: File) {
@@ -287,12 +321,20 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
       }
       return;
     }
-    open({ kind: "upload", id: ++docId.current, file, name: file.name, pages: res.pages, cuts: { browser: res.cuts } }, "browser");
+    const uploaded: Upload = { kind: "upload", id: ++docId.current, file, name: file.name, pages: res.pages, cuts: { browser: res.cuts } };
+    open(uploaded, "browser");
+    // Granite-Docling was chosen before the upload (and its warning accepted): read the file with it now too
+    if (wantGranite && graniteOn && graniteAllowed(res.pages) && await hasWebGPU()) await readGranite(uploaded);
   }
 
-  async function readGranite() {
-    const d: Doc | null = scan ? { kind: "upload", id: ++docId.current, file: scan.file, name: scan.file.name, pages: scan.pages, cuts: {} }
-      : doc.kind === "upload" ? doc : null;
+  async function readGranite(target?: Upload) {
+    setGraniteBusy(true);
+    try { await runGranite(target); } finally { setGraniteBusy(false); }
+  }
+
+  async function runGranite(target?: Upload) {
+    const d: Doc | null = target ?? (scan ? { kind: "upload", id: ++docId.current, file: scan.file, name: scan.file.name, pages: scan.pages, cuts: {} }
+      : doc.kind === "upload" ? doc : null);
     if (!d) return;
     dropWaiting();
     setScan(null);
@@ -328,6 +370,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
   }
 
   function backToSample() {
+    setStaged(null);
     setGraniteOffer(null);
     setScan(null);
     setStatus("");
@@ -343,19 +386,32 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
 
   return (
     <div className={`${s.notebook} wide`} data-ui>
-      <NotebookSources
+      <GpuDialog c={c} open={gpuWarn} onProceed={() => onProceed.current()} onClose={() => setGpuWarn(false)} />
+      <NotebookTuning
         c={c} locale={locale}
         title={sample ? c.report : doc.name} source={sample ? source : undefined}
         pages={sample ? reportPages.length : doc.pages}
         chunks={shownChunks}
         readings={sample ? ["browser", "docling"] : graniteNote ? ["browser"] : ["browser", "granite"]}
-        graniteNote={graniteNote} uploads={uploadsOn} log={log}
+        graniteNote={graniteNote} gpuTip={intelGpu && !sample} graniteBusy={graniteBusy} uploads={uploadsOn} log={log}
         unavailable={sample || doc.cuts.browser ? [] : ["browser"]}
-        reading={reading} settings={settings} status={status} graniteOffer={graniteOffer} sample={sample}
-        onReading={switchReading} onSettings={change} onUpload={upload} onGranite={readGranite} onBack={backToSample}
+        reading={reading} wantGranite={wantGranite} graniteOn={graniteOn} onWantGranite={toggleGranite} settings={settings} status={status} graniteOffer={graniteOffer} sample={sample}
+        onReading={switchReading} onSettings={change} onUpload={setStaged} staged={staged} onProcess={process} onClear={() => setStaged(null)} onGranite={() => askGpu(() => readGranite())} onBack={backToSample}
+      />
+      {sample && <NotebookPrepared c={c} questions={questions} onAsk={ask} />}
+      <NotebookUpload
+        c={c} locale={locale}
+        title={sample ? c.report : doc.name} source={sample ? source : undefined}
+        pages={sample ? reportPages.length : doc.pages}
+        chunks={shownChunks}
+        readings={sample ? ["browser", "docling"] : graniteNote ? ["browser"] : ["browser", "granite"]}
+        graniteNote={graniteNote} gpuTip={intelGpu && !sample} graniteBusy={graniteBusy} uploads={uploadsOn} log={log}
+        unavailable={sample || doc.cuts.browser ? [] : ["browser"]}
+        reading={reading} wantGranite={wantGranite} graniteOn={graniteOn} onWantGranite={toggleGranite} settings={settings} status={status} graniteOffer={graniteOffer} sample={sample}
+        onReading={switchReading} onSettings={change} onUpload={setStaged} staged={staged} onProcess={process} onClear={() => setStaged(null)} onGranite={() => askGpu(() => readGranite())} onBack={backToSample}
       />
       <NotebookChat
-        c={c} locale={locale} questions={sample ? questions : []} turns={turns} step={step} lastState={lastState}
+        c={c} locale={locale} turns={turns} step={step} lastState={lastState}
         ownKey={ownKey} onOwnKey={setOwnKey} modelReady={modelReady} onAsk={ask}
       />
     </div>

@@ -5,31 +5,33 @@ import { motion } from "motion/react";
 import { fill, settingLine } from "@/lib/notebook.content";
 import type { Locale } from "@/lib/i18n/t";
 import { parseCitations, type LiveState } from "@/lib/playground/notebook";
+import { answerFacts, answerHighlight, segments } from "@/lib/playground/span";
 import { PassageView } from "./PassageView";
 import { type Ask, type Copy, type Prepared, type Shown, type Turn } from "./Notebook";
 import f from "./EmbedDemo.module.css";
 import s from "./Notebook.module.css";
 
 interface Props {
-  c: Copy; locale: Locale; questions: Prepared[]; turns: Turn[]; step: string; lastState?: LiveState;
+  c: Copy; locale: Locale; turns: Turn[]; step: string; lastState?: LiveState;
   ownKey: string; onOwnKey: (k: string) => void; modelReady: boolean; onAsk: (q: Ask) => void;
 }
 
 /** The passages an answer was given, each opening in place: by its own button or by a citation in the answer. */
-function Passages({ c, locale, passages, id, open, toggle, english, file }: {
-  c: Copy; locale: Locale; passages: Shown[]; id: string; open: Set<number>; toggle: (n: number) => void; english: boolean; file?: File;
+function Passages({ c, locale, passages, id, open, toggle, english, file, answer }: {
+  answer?: string; c: Copy; locale: Locale; passages: Shown[]; id: string; open: Set<number>; toggle: (n: number) => void; english: boolean; file?: File;
 }) {
   return (
     <ol className={s.sent}>
       {passages.map((p, i) => {
         const n = i + 1;
+        const runs = segments(p.text, answer ? answerHighlight(p.text, answer, n) : null);
         return (
           <li key={n}>
             <button type="button" className={s.passageButton} aria-expanded={open.has(n)} aria-controls={`${id}-${n}`} onClick={() => toggle(n)}>
               <span className={s.cn}>[{n}]</span> <span className="num">{fill(c.turn.rank, { p: p.page, r: p.rank, t: p.tokens.toLocaleString(locale) })}</span>
             </button>
             <div id={`${id}-${n}`} hidden={!open.has(n)} className={`${s.passageText} ${s.opened}`} lang={english ? "en" : undefined}>
-              <mark className={s.hl}>{p.text}</mark>
+              {runs.map((r, k) => r.kind === "plain" ? r.text : <mark key={k} className={r.kind === "fact" ? s.hlFact : s.hlWord}>{r.text}</mark>)}
               {file && open.has(n) && <PassageView file={file} page={p.page} text={p.text} alt={fill(c.turn.pageImage, { p: p.page })} />}
             </div>
           </li>
@@ -40,15 +42,15 @@ function Passages({ c, locale, passages, id, open, toggle, english, file }: {
 }
 
 /** An answer with its citations as buttons; a number outside the passages sent stays text. Text nodes only, never markup. */
-function Answer({ c, locale, text, passages, id, english, file, children }: {
-  c: Copy; locale: Locale; text: string; passages: Shown[]; id: string; english: boolean; file?: File; children?: React.ReactNode;
+function Answer({ c, locale, text, passages, id, english, file, settled = true, children }: {
+  settled?: boolean; c: Copy; locale: Locale; text: string; passages: Shown[]; id: string; english: boolean; file?: File; children?: React.ReactNode;
 }) {
   const [open, setOpen] = useState<Set<number>>(new Set());
   const toggle = (n: number) => setOpen((o) => { const next = new Set(o); if (!next.delete(n)) next.add(n); return next; });
   return (
     <div>
       <p className={s.answer} lang={english ? "en" : undefined}>
-        {parseCitations(text, passages.length).map((piece, i) => piece.cite === undefined ? piece.text : (
+        {parseCitations(text, passages.length).map((piece, i) => piece.cite === undefined ? segments(piece.text, answerFacts(piece.text, settled)).map((r, k) => r.kind === "fact" ? <mark key={k} className={s.hlAnswer}>{r.text}</mark> : r.text) : (
           <button key={i} type="button" className={s.cite} aria-expanded={open.has(piece.cite)} aria-controls={`${id}-${piece.cite}`} onClick={() => toggle(piece.cite!)}>
             {piece.text}
           </button>
@@ -56,7 +58,7 @@ function Answer({ c, locale, text, passages, id, english, file, children }: {
       </p>
       {children}
       <p className={s.label}>{c.turn.sent}</p>
-      <Passages c={c} locale={locale} passages={passages} id={id} open={open} toggle={toggle} english={english} file={file} />
+      <Passages c={c} locale={locale} passages={passages} id={id} open={open} toggle={toggle} english={english} file={file} answer={text} />
     </div>
   );
 }
@@ -77,7 +79,7 @@ function TurnView({ c, locale, t }: { c: Copy; locale: Locale; t: Turn }) {
   const english = t.english; // the AMD report is in English; an upload's language is unknown
   const date = q && new Date(`${q.saved.date}T12:00:00Z`).toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" });
   return (
-    <motion.li className={s.turn} aria-busy={t.busy} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
+    <motion.li className={s.turn} aria-busy={t.busy && !t.answer} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
       <p className={s.question}><span className={s.you}>{c.turn.you}</span> <span lang={q ? "en" : undefined}>{t.ask.text}</span></p>
       <p className={s.small}>{settingLine(c, t.settings)}</p>
       {t.queries && (
@@ -91,8 +93,8 @@ function TurnView({ c, locale, t }: { c: Copy; locale: Locale; t: Turn }) {
       {t.error && <p className={s.problem}>{t.error}</p>}
 
       {t.answer && t.passages && (
-        <Answer c={c} locale={locale} text={t.answer.text} passages={t.passages} id={`nb-t${t.id}`} english={english} file={t.file}>
-          <p className={s.small}>{fill(c.turn.answeredBy, { model: t.answer.model })}</p>
+        <Answer c={c} locale={locale} text={t.answer.text} passages={t.passages} id={`nb-t${t.id}`} english={english} file={t.file} settled={!t.busy}>
+          {t.answer.model && <p className={s.small}>{fill(c.turn.answeredBy, { model: t.answer.model })}</p>}
         </Answer>
       )}
 
@@ -117,7 +119,25 @@ function TurnView({ c, locale, t }: { c: Copy; locale: Locale; t: Turn }) {
   );
 }
 
-export function NotebookChat({ c, locale, questions, turns, step, lastState, ownKey, onOwnKey, modelReady, onAsk }: Props) {
+/** The ready-made questions, one click each. */
+export function NotebookPrepared({ c, questions, onAsk }: { c: Copy; questions: Prepared[]; onAsk: (q: Ask) => void }) {
+  return (
+    <div role="group" aria-labelledby="nb-prepared">
+      <p id="nb-prepared" className={s.label}>{c.ask.prepared}</p>
+      <ul className={s.prepared}>
+        {questions.map((q) => (
+          <li key={q.id}>
+            <motion.button type="button" lang="en" whileTap={{ scale: 0.98 }} onClick={() => onAsk({ text: q.question, prepared: q })}>
+              {q.question}
+            </motion.button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function NotebookChat({ c, locale, turns, step, lastState, ownKey, onOwnKey, modelReady, onAsk }: Props) {
   const [text, setText] = useState("");
   const own = useRef<HTMLDetailsElement>(null);
   // the site's keys have ended: the own-key field opens by itself
@@ -127,21 +147,6 @@ export function NotebookChat({ c, locale, questions, turns, step, lastState, own
 
   return (
     <section className={s.chat} aria-label={c.notebookTitle}>
-      {questions.length > 0 && (
-        <div role="group" aria-labelledby="nb-prepared">
-          <p id="nb-prepared" className={s.label}>{c.ask.prepared}</p>
-          <ul className={s.prepared}>
-            {questions.map((q) => (
-              <li key={q.id}>
-                <motion.button type="button" lang="en" whileTap={{ scale: 0.98 }} onClick={() => onAsk({ text: q.question, prepared: q })}>
-                  {q.question}
-                </motion.button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) { onAsk({ text: text.trim() }); setText(""); } }}>
         <label htmlFor="nb-question" className={f.label}>{c.ask.label}</label>
         <div className={f.row}>

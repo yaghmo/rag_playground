@@ -29,9 +29,9 @@ describe("lesson 10, the notebook", () => {
     expect(Object.keys(notebook.en.states)).not.toContain("ok");
   });
 
-  it("refuses a long file with the 20-page sentence", () => {
-    expect(notebook.en.file.pages).toBe("Keep it to 20 pages or fewer.");
-    expect(notebook.fr.file.pages).toBe("20 pages au plus.");
+  it("refuses a long file with the 100-page sentence", () => {
+    expect(notebook.en.file.pages).toBe("Keep it to 100 pages or fewer.");
+    expect(notebook.fr.file.pages).toBe("100 pages au plus.");
   });
 
   it("never calls Granite-Docling plain Docling", () => {

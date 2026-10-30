@@ -34,6 +34,8 @@ function load(id: number) {
     try {
       const tf = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ TRANSFORMERS);
       tf.env.allowLocalModels = false;
+      // onnxruntime-web asks the browser for this adapter; on a laptop with two GPUs that is the discrete one (deprecated flag, harmless if gone)
+      if (tf.env.backends?.onnx?.webgpu) tf.env.backends.onnx.webgpu.powerPreference = "high-performance";
       const [processor, model] = await Promise.all([
         tf.AutoProcessor.from_pretrained(MODEL, { progress_callback }),
         tf.AutoModelForVision2Seq.from_pretrained(MODEL, { dtype: DTYPE, device: "webgpu", progress_callback }),

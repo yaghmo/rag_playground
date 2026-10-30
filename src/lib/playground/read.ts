@@ -4,9 +4,10 @@
  * The file never leaves the computer. Nothing loads until one of the readers is called.
  */
 import { doctagsToMarkdown } from "./doctags";
+import { stallTimer } from "./stall";
 
 export const PAGE_BREAK = "<!-- page-break -->"; // what /api/chunk (pages mode) splits pages on
-export const MAX_PAGES = 20;
+export const MAX_PAGES = 100;
 
 export const joinPages = (pages: string[]): string => pages.join(`\n\n${PAGE_BREAK}\n\n`);
 
@@ -67,7 +68,7 @@ export async function readPdf(file: File, onPage?: (n: number, of: number) => vo
 }
 
 type GpuNavigator = {
-  gpu?: { requestAdapter(): Promise<{ features: { has(f: string): boolean } } | null> };
+  gpu?: { requestAdapter(o?: { powerPreference: "high-performance" }): Promise<{ features: { has(f: string): boolean }; info?: { vendor?: string } } | null> };
   userAgentData?: { mobile?: boolean };
 };
 
@@ -80,8 +81,21 @@ export async function hasWebGPU(): Promise<boolean> {
     const nav = navigator as unknown as GpuNavigator;
     // phones and tablets can have WebGPU too, but a ~210 MB model there likely runs out of memory
     if (!isDesktopish({ coarsePointer: matchMedia("(pointer: coarse)").matches, mobile: nav.userAgentData?.mobile === true })) return false;
-    const adapter = await nav.gpu?.requestAdapter();
+    const adapter = await nav.gpu?.requestAdapter(HIGH_PERFORMANCE);
     return !!adapter && adapter.features.has("shader-f16");
+  } catch {
+    return false;
+  }
+}
+
+const HIGH_PERFORMANCE = { powerPreference: "high-performance" } as const; // Chrome then picks the discrete card on a two-GPU laptop, where it honours it
+
+/** True when the adapter this browser hands out, asked for high performance, is still an Intel one: the page can tell the visitor how to switch. */
+export async function onIntelGpu(): Promise<boolean> {
+  try {
+    const nav = navigator as unknown as GpuNavigator;
+    const adapter = await nav.gpu?.requestAdapter(HIGH_PERFORMANCE);
+    return adapter?.info?.vendor?.toLowerCase() === "intel";
   } catch {
     return false;
   }
@@ -104,13 +118,16 @@ function failAll() {
   worker = null; // the next reading starts a fresh worker
 }
 
+const PAGE_STALL_MS = 120_000; // a page that takes longer than this on a slow GPU ends the Granite reading: the browser reading stays
+const stalls = new Set<{ poke(): void; stop(): void }>(); // the first page also waits for the model download: its progress restarts the countdown
+
 function granite(image: ImageData): Promise<string> {
   if (!worker) {
     // created on the visitor's first Granite reading; kept so the model stays loaded
     worker = new Worker(new URL("./granite.worker.ts", import.meta.url), { type: "module" });
     worker.onmessage = (e: MessageEvent<Reply>) => {
       const m = e.data;
-      if (m.type === "download") return reportDownload?.(m.loaded, m.total);
+      if (m.type === "download") { stalls.forEach((t) => t.poke()); return reportDownload?.(m.loaded, m.total); }
       // any error (stalled download, out of memory) drops the worker and the model it holds on the GPU
       if (m.type === "error") return failAll();
       const p = pending.get(m.id);
@@ -122,7 +139,11 @@ function granite(image: ImageData): Promise<string> {
   }
   const id = nextId++;
   return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject });
+    const stall = stallTimer(PAGE_STALL_MS, failAll);
+    stall.poke();
+    stalls.add(stall);
+    const done = () => { stall.stop(); stalls.delete(stall); };
+    pending.set(id, { resolve: (d) => { done(); resolve(d); }, reject: (e) => { done(); reject(e); } });
     worker!.postMessage({ id, width: image.width, height: image.height, data: image.data.buffer }, [image.data.buffer]);
   });
 }
