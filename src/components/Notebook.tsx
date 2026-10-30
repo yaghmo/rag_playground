@@ -212,7 +212,8 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
   }
 
   /** One run: the passages for these switches, then the last question asked again. A newer run drops this one. */
-  function go(st: Settings, rd: Reading, d: Doc, ask: Ask | null) {
+  /** Resolves when the run ends, however it ends (done, dropped for a newer run, or failed). */
+  function go(st: Settings, rd: Reading, d: Doc, ask: Ask | null): Promise<void> {
     const id = ++turnId.current;
     setTurns((ts) => {
       const kept = ts.filter((t) => !t.busy); // a run still waiting is superseded
@@ -222,7 +223,7 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
     // an upload's passages are cut already: the list and counts change at once, the numbers follow
     const cuts = d.kind === "upload" ? d.cuts[rd]?.[st.size] : undefined;
     if (cuts) setChunks(cuts);
-    runner.current.run(async (signal) => {
+    return runner.current.run(async (signal) => {
       const r = await library(d, rd, st.size, signal);
       signal.throwIfAborted();
       if (d.kind === "upload") say("ready", fill(c.log.ready, { name: d.name })); // asked again or not, the log ends on this line
@@ -273,13 +274,13 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
   }
 
   /** A new document: the questions about the old one no longer apply. */
-  function open(d: Doc, rd: Reading) {
+  function open(d: Doc, rd: Reading): Promise<void> {
     last.current = null;
     current.current = d;
     setTurns([]);
     setDoc(d);
     setReading(rd);
-    go(settings, rd, d, null);
+    return go(settings, rd, d, null);
   }
 
   /** The Sources side starts a run of its own: a question still waiting is dropped with the run it was in. */
@@ -322,8 +323,8 @@ export function Notebook({ locale, c, source, reportPages, initial, questions }:
       return;
     }
     const uploaded: Upload = { kind: "upload", id: ++docId.current, file, name: file.name, pages: res.pages, cuts: { browser: res.cuts } };
-    open(uploaded, "browser");
-    // Granite-Docling was chosen before the upload (and its warning accepted): read the file with it now too
+    await open(uploaded, "browser"); // Granite starts a run of its own, which would drop this one before its ready line
+    // Granite-Docling was chosen before the upload (and its warning accepted): read the file with it once the browser reading is ready
     if (wantGranite && graniteOn && graniteAllowed(res.pages) && await hasWebGPU()) await readGranite(uploaded);
   }
 
