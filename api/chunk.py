@@ -49,6 +49,8 @@ def handle(body: dict, headers: dict, store, client_cap: int = CLIENT_CAP, today
                 return 429, {"error": MSG_CLIENT}
         except MissingSecret:  # no way to hash the address: cut without a cap, it costs no quota
             logger.error("CLIENT_HASH_SECRET is not set")
+        except Exception as e:  # the counter store is down: cut anyway, it costs no quota
+            logger.error("quota store failed: %s", type(e).__name__)
 
     # bge-small's context is 512 tokens; the lab's budget allows a chunk up to the size asked
     provider = SimpleNamespace(count_tokens=count_tokens, max_tokens=max(sizes))

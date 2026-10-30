@@ -37,17 +37,27 @@ def split_structure(text: str) -> list[str]:
     return [_clean_text(u) for u in _BLANK_LINE.split(text.strip()) if u.strip()]
 
 
+def _cost(text: str, provider, empty: int) -> int:
+    """What `text` adds to a whitespace join: WordPiece splits on whitespace first, so
+    count(a + " " + b) == count(a) + count(b) - count("") exactly (tests/test_chunk.py checks it)."""
+    return provider.count_tokens(text) - empty
+
+
 def _greedy_fill(units: list[str], provider, joiner: str) -> list[str]:
-    """Merge units up to provider.max_tokens, joined by `joiner`."""
+    """Merge units up to provider.max_tokens, joined by `joiner` (whitespace).
+    Each unit is counted once: re-counting the growing join made a 100-page table-heavy PDF take 90 s."""
+    empty = provider.count_tokens("")
     pieces = []
     current: list[str] = []
+    total = 0
     for unit in units:
-        candidate = current + [unit]
-        if current and provider.count_tokens(joiner.join(candidate)) > provider.max_tokens:
+        n = _cost(unit, provider, empty)
+        if current and empty + total + n > provider.max_tokens:
             pieces.append(joiner.join(current))
-            current = [unit]
+            current, total = [unit], n
         else:
-            current = candidate
+            current.append(unit)
+            total += n
     if current:
         pieces.append(joiner.join(current))
     return pieces
@@ -103,19 +113,22 @@ def chunk(text: str, provider) -> list[str]:
     if not pieces:
         return []
 
+    empty = provider.count_tokens("")
     chunks = []
     current: list[str] = []
+    total = 0
     for piece in pieces:
-        candidate = current + [piece]
-        if current and provider.count_tokens("\n\n".join(candidate)) > provider.max_tokens:
+        n = _cost(piece, provider, empty)
+        if current and empty + total + n > provider.max_tokens:
             chunks.append("\n\n".join(current))
-            overlapped = current[-1:] + [piece]
-            if provider.count_tokens("\n\n".join(overlapped)) <= provider.max_tokens:
-                current = overlapped
+            kept = _cost(current[-1], provider, empty)
+            if empty + kept + n <= provider.max_tokens:
+                current, total = [current[-1], piece], kept + n
             else:
-                current = [piece]
+                current, total = [piece], n
         else:
-            current = candidate
+            current.append(piece)
+            total += n
     if current:
         chunks.append("\n\n".join(current))
     logger.debug("Chunked %d chars into %d chunks (max_tokens=%d)", len(text), len(chunks), provider.max_tokens)

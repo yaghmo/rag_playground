@@ -116,7 +116,9 @@ def stream_lines(key: str, source: int | str, prompt: str, pieces):
 
 
 class handler(BaseHTTPRequestHandler):
-    def _stream(self, lines) -> None:
+    def _stream(self, lines) -> bool:
+        """Sends the lines; True when the stream ended in an error line, so the trail can record a failure."""
+        failed = False
         self.send_response(200)
         self.send_header("content-type", "application/x-ndjson")
         self.send_header("cache-control", "no-store")
@@ -124,10 +126,12 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         try:
             for line in lines:
+                failed = line.startswith(b'{"error"')
                 self.wfile.write(line)
                 self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError):  # the visitor left: the generation is dropped with them
             pass
+        return failed
 
     def do_POST(self):
         from _lib.gemini import answer, answer_stream
@@ -142,8 +146,8 @@ class handler(BaseHTTPRequestHandler):
             except Refused as r:
                 record(pool_store(pool), dict(self.headers), "answer", r.status, r.payload.get("source"), body_chars(self.headers, 16_384))
                 return send_json(self, r.status, r.payload)
-            self._stream(stream_lines(key, source, prompt, lambda k, p: answer_stream(k, p, MODEL)))
-            record(pool_store(pool), dict(self.headers), "answer", 200, "own" if source == "own" else "site", body_chars(self.headers, 16_384))
+            failed = self._stream(stream_lines(key, source, prompt, lambda k, p: answer_stream(k, p, MODEL)))
+            record(pool_store(pool), dict(self.headers), "answer", 502 if failed else 200, "own" if source == "own" else "site", body_chars(self.headers, 16_384))
             return
         if body is None:
             status, payload = 400, {"error": "Send JSON like {\"question\": \"...\", \"passages\": [{\"text\": \"...\", \"page\": 1}]}."}

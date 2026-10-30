@@ -21,6 +21,14 @@ def test_counts_tokens_like_the_lab():
     assert wrong == []
 
 
+def test_token_counts_add_up_across_whitespace():
+    # the chunker counts each unit once and sums: only right if this holds for every case the lab counted
+    texts = [c["text"] for c in json.loads((FIXTURES / "bge_counts.json").read_text(encoding="utf-8"))]
+    for a, b in zip(texts, texts[1:]):
+        for joiner in (" ", "\n", "\n\n"):
+            assert count_tokens(a + joiner + b) == count_tokens(a) + count_tokens(b) - count_tokens("")
+
+
 def test_chunks_like_the_lab():
     provider = SimpleNamespace(count_tokens=count_tokens, max_tokens=512)
     for case in json.loads((FIXTURES / "lab_chunks.json").read_text(encoding="utf-8")):
@@ -76,6 +84,14 @@ def test_without_the_hash_secret_it_cuts_with_no_cap(monkeypatch):
 
 
 PAGES_TEXT = ("Revenue grew in 2018. " * 40) + "\n\n<!-- page-break -->\n\n" + ("Costs fell sharply. " * 40)
+
+
+def test_a_failing_store_still_cuts():
+    class Down(FakeStore):
+        def incr(self, key):
+            raise ConnectionError
+
+    assert run({"text": TEXT, "sizes": [128, 512]}, Down())[0] == 200
 
 
 def test_pages_mode_gives_each_chunk_its_page_and_token_count():
