@@ -66,7 +66,18 @@ function Result({ c, right, missedIdx }: { c: QuizCopy; right: number; missedIdx
   );
 }
 
+const identity = (n: number) => Array.from({ length: n }, (_, k) => k);
+function shuffled(n: number): number[] {
+  const a = identity(n);
+  for (let k = n - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; }
+  return a;
+}
+
 export function Quiz({ c }: { c: QuizCopy }) {
+  // option order per question: in the page's HTML as written, shuffled once the script runs and on every restart
+  const [order, setOrder] = useState<number[][] | null>(null);
+  const reshuffle = () => setOrder(c.questions.map((x) => shuffled(x.options.length)));
+  useEffect(reshuffle, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [missedIdx, setMissed] = useState<number[]>([]);
@@ -86,7 +97,7 @@ export function Quiz({ c }: { c: QuizCopy }) {
     setI(i + 1); setPicked(null);
     requestAnimationFrame(() => head.current?.focus());
   };
-  const restart = () => { setMissed([]); setRight(0); setI(0); setPicked(null); setFinished(false); };
+  const restart = () => { reshuffle(); setMissed([]); setRight(0); setI(0); setPicked(null); setFinished(false); };
 
   if (finished) {
     return (
@@ -100,8 +111,9 @@ export function Quiz({ c }: { c: QuizCopy }) {
     <div className={s.quiz}>
       <p className={s.count}>{c.questionOf[i]}</p>
       <h3 ref={head} tabIndex={-1} className={s.q}>{q.q}</h3>
-      <ul className={s.options}>
-        {q.options.map((o, k) => {
+      <ul className={s.options} style={order ? undefined : { visibility: "hidden" }}>
+        {(order?.[i] ?? identity(q.options.length)).map((k) => {
+          const o = q.options[k];
           const state = picked === null ? "" : k === q.answer ? s.good : k === picked ? s.bad : s.dim;
           return (
             <li key={k}>
