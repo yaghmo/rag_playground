@@ -43,10 +43,10 @@ default. Heavy steps (Docling, rerankers, the local model) appear as screenshots
 
 ## Capabilities and Constraints
 
-- 9 lessons and a final playground; each lesson: the idea in plain words, the options compared, a diagram, a demo,
+- 9 lessons, a closing quiz and a final playground; each lesson: the idea in plain words, the options compared, a diagram, a demo,
   the finding, a question for your team, a folded "For engineers" box.
 - English and French on every page.
-- No quizzes, no accounts.
+- One closing quiz (added 2026-11-01), no accounts.
 - Free-tier notice next to every live input: Google may use what is sent; do not paste anything private.
 - Open-source repo; no API key in the repo or the page.
 
