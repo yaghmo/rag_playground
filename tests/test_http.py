@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 
 from conftest import FakeStore
-from _lib.http import MSG_UNAVAILABLE, MissingSecret, Refused, client_id, client_of, header, pool_from_env, take_key
+from _lib.http import MSG_UNAVAILABLE, MSG_WINDOW, MissingSecret, Refused, client_id, client_of, header, pool_from_env, take_key
 from _lib.quota import KeyPool
 
 DAY = date(2026, 10, 24)
@@ -83,3 +83,27 @@ def test_the_address_never_reaches_the_store(monkeypatch):
     pool = KeyPool(FakeStore(), ["site"], 5, None, today=lambda: DAY)
     take_key({"x-forwarded-for": "1.2.3.4"}, pool, 30)
     assert pool.store.data and not any("1.2.3.4" in k for k in pool.store.data)
+
+
+def test_take_key_after_the_window_closes_is_403_and_counts_nothing():
+    pool = KeyPool(FakeStore(), ["site"], 5, date(2026, 11, 30), today=lambda: date(2026, 12, 1))
+    with pytest.raises(Refused) as e:
+        take_key({"x-forwarded-for": "1.2.3.4"}, pool, 30)
+    assert (e.value.status, e.value.payload) == (403, {"error": MSG_WINDOW})
+    assert pool.store.data == {}
+    assert take_key({"X-Gemini-Key": "mine"}, pool, 30) == ("mine", "own")  # a visitor's own key still works
+
+
+def test_take_key_on_the_last_day_of_the_window_still_serves_a_site_key():
+    pool = KeyPool(FakeStore(), ["site"], 5, date(2026, 11, 30), today=lambda: date(2026, 11, 30))
+    assert take_key({"x-forwarded-for": "1.2.3.4"}, pool, 30) == ("site", 0)
+
+
+def test_pool_from_env_reads_the_closing_date_as_an_iso_day(monkeypatch):
+    monkeypatch.setenv("UPSTASH_REDIS_REST_URL", "https://example.invalid")
+    monkeypatch.setenv("UPSTASH_REDIS_REST_TOKEN", "t")
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("SITE_KEYS_UNTIL", " 2026-11-30 ")
+    assert pool_from_env("gen", "X_CAP", 5).until == date(2026, 11, 30)
+    monkeypatch.setenv("SITE_KEYS_UNTIL", "")
+    assert pool_from_env("gen", "X_CAP", 5).until is None
