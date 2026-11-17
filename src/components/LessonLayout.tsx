@@ -70,7 +70,7 @@ export function LessonLayout({ locale, slug, lead, toc, children }: Props) {
           <TocSpy items={toc} />
         </aside>
 
-        <p className={s.legal}><Link href={`/${locale}/privacy`}>{t(locale, "footer.privacy")}</Link></p>
+        <p className={s.legal}>{t(locale, "footer.by")} <a href="https://www.linkedin.com/in/belmir-yaghmoracen">Yaghmoracen Belmir</a> · <Link href={`/${locale}/privacy`}>{t(locale, "footer.privacy")}</Link></p>
       </div>
     </>
   );

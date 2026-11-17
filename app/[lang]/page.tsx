@@ -125,6 +125,7 @@ export default async function Home({ params }: Params) {
       <footer className={s.foot}>
         <p className={s.name}>{t(lang, "site.title")}</p>
         <div className={s.footRow}>
+          <p>{t(lang, "footer.by")} <a href="https://www.linkedin.com/in/belmir-yaghmoracen">Yaghmoracen Belmir</a></p>
           <p>{c.credit}</p>
           <Link href={`/${lang}/privacy`}>{t(lang, "footer.privacy")}</Link>
           <LangSwitch locale={lang} path="" />
