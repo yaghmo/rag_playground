@@ -1,5 +1,7 @@
 # RAG, measured
 
+[![RAG, measured: the 20-second video (click to play)](assets/brag.jpg)](assets/brag.mp4)
+
 A free course on how AI search over your documents (RAG) works, one component at a time, with every lesson
 grounded in a measured result and a live demo. English and French.
 
