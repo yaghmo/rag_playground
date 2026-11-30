@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { MotionConfig } from "motion/react";
+import { count } from "@/lib/count";
 
 /** A reload starts at the top, unless the address names a section (#...). Back and forward keep the browser's own scroll. */
 function useTopOnReload() {
@@ -20,5 +21,6 @@ function useTopOnReload() {
 /** Motion respects the visitor's reduced-motion setting everywhere. */
 export function Providers({ children }: { children: React.ReactNode }) {
   useTopOnReload();
+  useEffect(() => count("visit"), []);
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }

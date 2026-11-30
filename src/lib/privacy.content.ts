@@ -12,7 +12,7 @@ export interface PrivacyCopy {
   contact: Section;
 }
 
-/** The privacy page. What it says must match api/_lib: the hashed address, the trail's fields, 31 days, the counters. */
+/** The privacy page. What it says must match api/_lib: the hashed address, the trail's fields, 31 days, the counters, the totals. */
 const en: PrivacyCopy = {
   title: "Privacy",
   description: "What this course site keeps when you run a live demo, why, and for how long.",
@@ -23,6 +23,7 @@ const en: PrivacyCopy = {
       "Each time you run a live demo, I write one line in a security log: the time, which demo, whether it worked, your country, your browser family (Chrome, Edge, Firefox, Safari or other), whether you are on a phone, tablet or desktop, whether the site's key or your own key was used, and the size of what you sent.",
       "Your address is kept only as a code made with a secret key: the log alone gives no address, and I can match an address to its code only when I check for abuse. The same code counts your free runs for the day, a day in Pacific time.",
       "I keep the log for security: to spot abuse of the free demos. Only I read it, with a script on my own computer.",
+      "I also keep daily totals: how many times the site was opened, and how many quizzes were finished with a low, middle or high score. They are plain numbers, with no address, browser or country, and I keep them as long as the site is online.",
     ],
   },
   never: {
@@ -62,6 +63,7 @@ const fr: typeof en = {
       "Chaque fois que vous lancez une démo en direct, j'écris une ligne dans un journal de sécurité : l'heure, la démo, si elle a marché, votre pays, la famille de votre navigateur (Chrome, Edge, Firefox, Safari ou autre), si vous êtes sur un téléphone, une tablette ou un ordinateur, si la clé du site ou votre propre clé a servi, et la taille de ce que vous envoyez.",
       "Votre adresse n'est gardée que sous forme d'un code fabriqué avec une clé secrète : le journal seul ne donne aucune adresse, et je ne peux faire correspondre une adresse à son code que lorsque je vérifie un abus. Le même code compte vos essais gratuits du jour, un jour de l'heure du Pacifique.",
       "Je garde ce journal pour la sécurité : repérer les abus des démos gratuites. Je suis le seul à le lire, avec un script sur mon propre ordinateur.",
+      "Je garde aussi des totaux par jour : combien de fois le site a été ouvert, et combien de quiz ont été finis avec un score bas, moyen ou haut. Ce sont de simples nombres, sans adresse, navigateur ni pays, et je les garde tant que le site est en ligne.",
     ],
   },
   never: {

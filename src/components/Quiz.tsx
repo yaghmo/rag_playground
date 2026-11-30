@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import type { Question } from "@/lib/quiz.content";
 import { tier } from "@/lib/quiz";
+import { count } from "@/lib/count";
 import s from "./Quiz.module.css";
 
 export interface QuizCopy {
@@ -93,7 +94,7 @@ export function Quiz({ c }: { c: QuizCopy }) {
     if (k === q.answer) setRight((r) => r + 1); else setMissed((m) => [...m, i]);
   };
   const advance = () => {
-    if (last) { setFinished(true); return; }
+    if (last) { setFinished(true); count(`quiz-${tier(right, c.questions.length)}`); return; }
     setI(i + 1); setPicked(null);
     requestAnimationFrame(() => head.current?.focus());
   };

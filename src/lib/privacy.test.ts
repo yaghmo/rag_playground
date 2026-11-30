@@ -24,6 +24,11 @@ describe("privacy page", () => {
     });
   }
 
+  it("says that daily totals are kept", () => {
+    expect(privacy.en.logged.text.join(" ")).toContain("daily totals");
+    expect(privacy.fr.logged.text.join(" ")).toContain("totaux par jour");
+  });
+
   it("does not claim the address cannot be recovered", () => {
     for (const lang of ["en", "fr"] as const) expect(JSON.stringify(privacy[lang])).not.toMatch(/turned back|retransformer/);
   });

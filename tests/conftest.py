@@ -7,12 +7,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "api"))
 
 
 class FakeStore:
-    """In-memory stand-in for the Upstash client: incr, expire, get, rpush, lrange, ltrim."""
+    """In-memory stand-in for the Upstash client: incr, expire, get, rpush, lrange, ltrim, hincrby."""
 
     def __init__(self):
         self.data: dict[str, int] = {}
         self.ttl: dict[str, int] = {}
         self.lists: dict[str, list] = {}
+        self.hashes: dict[str, dict[str, int]] = {}
 
     def incr(self, key):
         self.data[key] = self.data.get(key, 0) + 1
@@ -23,6 +24,11 @@ class FakeStore:
 
     def get(self, key):
         return self.data.get(key)
+
+    def hincrby(self, key, field, increment):
+        h = self.hashes.setdefault(key, {})
+        h[field] = h.get(field, 0) + increment
+        return h[field]
 
     def rpush(self, key, value):
         self.lists.setdefault(key, []).append(value)
