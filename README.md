@@ -54,3 +54,15 @@ variables.
 3. Set `GEMINI_API_KEY` (and optionally `GEMINI_API_KEY_2`), `EMBED_DAILY_CAP_PER_KEY`, `SITE_KEYS_UNTIL`.
 
 Without keys or Upstash, the site still works: demos show their saved example, and visitors can use their own key.
+
+## License
+
+The code and the lessons are under the [MIT license](LICENSE).
+
+Some files hold other people's material, which keeps its own terms:
+- The questions and reference answers in `public/explorer/` and `public/playground/sample/` come from
+  [FinanceBench](https://huggingface.co/datasets/PatronusAI/financebench) by Patronus AI, under CC BY-NC 4.0
+  (non-commercial use, with credit).
+- The report pages and passages in `public/` come from companies' Form 10-K filings with the US SEC.
+
+This repository holds the course site. The test bench behind its numbers is in a separate private repository.

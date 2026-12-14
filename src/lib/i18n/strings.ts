@@ -1,5 +1,7 @@
 export type Locale = "en" | "fr";
 
+export const REPO_URL = "https://github.com/yaghmo/rag_playground";
+
 export const strings: Record<Locale, Record<string, string>> = {
   en: {
     "site.title": "RAG, measured",
@@ -12,6 +14,7 @@ export const strings: Record<Locale, Record<string, string>> = {
     "nav.language": "Language",
     "footer.privacy": "Privacy",
     "footer.by": "Made by",
+    "footer.source": "Source code on GitHub",
     "lesson.what-is-rag": "What RAG is",
     "lesson.documents": "Documents",
     "lesson.chunks": "Chunks",
@@ -55,6 +58,7 @@ export const strings: Record<Locale, Record<string, string>> = {
     "nav.language": "Langue",
     "footer.privacy": "Confidentialité",
     "footer.by": "Fait par",
+    "footer.source": "Code source sur GitHub",
     "lesson.what-is-rag": "Ce qu'est le RAG",
     "lesson.documents": "Les documents",
     "lesson.chunks": "Les passages",

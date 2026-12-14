@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { t, type Locale } from "@/lib/i18n/t";
+import { REPO_URL } from "@/lib/i18n/strings";
 import { lessons, neighbours } from "@/lib/registry";
 import { LangSwitch } from "./LangSwitch";
 import { RailFold } from "./RailFold";
@@ -70,7 +71,7 @@ export function LessonLayout({ locale, slug, lead, toc, children }: Props) {
           <TocSpy items={toc} />
         </aside>
 
-        <p className={s.legal}>{t(locale, "footer.by")} <a href="https://www.linkedin.com/in/belmir-yaghmoracen">Yaghmoracen Belmir</a> · <Link href={`/${locale}/privacy`}>{t(locale, "footer.privacy")}</Link></p>
+        <p className={s.legal}>{t(locale, "footer.by")} <a href="https://www.linkedin.com/in/belmir-yaghmoracen">Yaghmoracen Belmir</a> · <a href={REPO_URL}>{t(locale, "footer.source")}</a> · <Link href={`/${locale}/privacy`}>{t(locale, "footer.privacy")}</Link></p>
       </div>
     </>
   );

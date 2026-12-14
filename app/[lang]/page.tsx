@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { t, type Locale } from "@/lib/i18n/t";
+import { REPO_URL } from "@/lib/i18n/strings";
 import { lessons } from "@/lib/registry";
 import { home, pages } from "@/lib/home.content";
 import { LangSwitch } from "@/components/LangSwitch";
@@ -127,6 +128,7 @@ export default async function Home({ params }: Params) {
         <div className={s.footRow}>
           <p>{t(lang, "footer.by")} <a href="https://www.linkedin.com/in/belmir-yaghmoracen">Yaghmoracen Belmir</a></p>
           <p>{c.credit}</p>
+          <a href={REPO_URL}>{t(lang, "footer.source")}</a>
           <Link href={`/${lang}/privacy`}>{t(lang, "footer.privacy")}</Link>
           <LangSwitch locale={lang} path="" />
         </div>
